@@ -1,0 +1,10 @@
+# Finales de línea iguales en Windows y Mac (dos personas en el proyecto)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.webp binary
+*.jks binary
+*.keystore binary

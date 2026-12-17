@@ -1,0 +1,18 @@
+# Secretos de firma: nunca al repo
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+# Personal de Claude Code
+.claude/settings.local.json
+# Generados
+node_modules/
+logs/*
+!logs/.gitkeep
+dist/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/

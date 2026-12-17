@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "deny": [
+      "Read(//c/**)",
+      "Edit(//c/**)",
+      "Write(//c/**)",
+      "Bash(git push*)",
+      "Bash(git switch main*)",
+      "Bash(git checkout main*)",
+      "Bash(git merge*)",
+      "Bash(git rebase*)",
+      "Bash(git reset --hard*)",
+      "Bash(git branch -D*)",
+      "Bash(npm publish*)",
+      "Bash(rm -rf /*)",
+      "Bash(shutdown*)",
+      "Bash(Restart-Computer*)",
+      "Bash(Stop-Computer*)"
+    ]
+  },
+  "env": {
+    "FM_NOCTURNO": "1"
+  }
+}

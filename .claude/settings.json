@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "TEMP": "D:\\dev-cache\\tmp",
+    "TMP": "D:\\dev-cache\\tmp",
+    "npm_config_cache": "D:\\dev-cache\\npm",
+    "npm_config_prefix": "D:\\dev-cache\\npm-global",
+    "GRADLE_USER_HOME": "D:\\dev-cache\\gradle",
+    "ANDROID_USER_HOME": "D:\\dev-cache\\android-user",
+    "PLAYWRIGHT_BROWSERS_PATH": "D:\\dev-cache\\playwright",
+    "FM_DISCO": "D"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pwsh -File scripts/*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/*)",
+      "Bash(node --test *)",
+      "Bash(npx --yes serve web *)",
+      "Bash(npx cap *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git log*)"
+    ],
+    "deny": [
+      "Read(//c/**)",
+      "Edit(//c/**)",
+      "Write(//c/**)",
+      "Read(./**/keystore.properties)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.keystore)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(format *)",
+      "Bash(diskpart*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/solo-disco-d.mjs\"" }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/inicio.mjs\"" }
+        ]
+      }
+    ]
+  }
+}
