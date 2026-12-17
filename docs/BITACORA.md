@@ -2,6 +2,12 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (mañana): Tienda y panel a la vista
+- Jacobo: el botón de tienda y el panel de ejemplo estaban escondidos.
+- **App:** "Cambiar de tienda" subió de la última línea de la bienvenida a la fila de arriba, junto a "Modo tienda activo", con su lista desplegable ahí mismo. En la barra de la app, la tienda ya no se parte en dos líneas (nombre corto, "La Floresta", con flecha) y es un botón que lleva a la lista de tiendas.
+- **Landing:** enlace "Panel" en la barra de arriba ("Panel de tienda" en pantallas anchas); el segundo botón de la portada pasó de "Soy un supermercado" a "Ver el panel de tienda"; en la sección 4 el botón quedó debajo del título y la muestra del panel lleva "Ver el panel completo". Todos los enlaces abren el panel de la tienda elegida.
+- Pruebas: pruebas.ps1 en verde, prueba-sitio OK, capturas en logs/diseno/visible-*.png sin errores ni desborde a 360 px.
+
 ## 2026-12-17 (mañana): Landing nueva, panel de tienda, datos, lector de QR y cuentas Google/Apple
 - Pedido de Jacobo: la landing era muy sencilla; revisar el JDK del PC; entrar con Google o Apple; agregar el lector; diseñar los datos que se recogen con su panel, resúmenes y exportaciones.
 - **Landing:** se rehízo como un recorrido por la tienda (letreros de pasillo por sección y riel con el punto azul en pantallas anchas):

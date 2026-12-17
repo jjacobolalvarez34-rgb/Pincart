@@ -35,13 +35,17 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;strok
 /* Encabezado */
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
 header.borde{border-bottom-color:var(--line)}
-header .wrap{display:flex;align-items:center;gap:28px;min-height:64px;padding-top:var(--safe-t)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px;padding-top:var(--safe-t)}
 .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none;letter-spacing:-.01em}
 .marca svg{width:32px;height:32px}
 nav.nav{display:none;gap:24px;font-size:15px;font-weight:500;color:var(--mut)}
 nav.nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:color .15s}
 nav.nav a:hover{color:var(--ink)}
-header .btn{margin-left:auto;min-height:44px;padding:0 16px;font-size:15px;border-radius:11px}
+header .btn{min-height:44px;padding:0 14px;font-size:15px;border-radius:11px}
+.pnl{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;padding:0 4px;font-size:15px;font-weight:600;color:var(--g);text-decoration:none;white-space:nowrap}
+.pnl:hover{text-decoration:underline;text-underline-offset:3px}
+.pnl .lg{display:none}
+@media (min-width:600px){.pnl .lg{display:inline}header .btn{padding:0 16px}}
 
 /* Rótulo de sección: un letrero de pasillo */
 .rotulo{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;font-weight:600;color:var(--mut);letter-spacing:.01em}
@@ -179,6 +183,9 @@ header .btn{margin-left:auto;min-height:44px;padding:0 16px;font-size:15px;borde
 .pantalla h3{font-size:16px;letter-spacing:-.01em;margin-bottom:8px;line-height:1.3}
 .pantalla .partes{display:grid;gap:22px}
 .pantalla .caja{position:relative}
+.pantalla .abrir{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:18px;border-radius:12px;background:var(--g);color:#fff;font-weight:600;text-decoration:none;transition:transform .12s}
+.pantalla .abrir:active{transform:scale(.98)}
+.pantalla .abrir .ic{width:18px;height:18px}
 .res{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.14)}
 .res li{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:18px;line-height:1.45;color:#C9D2CC}
 .res li b{color:#fff;font-weight:600}
@@ -223,6 +230,7 @@ footer a{color:var(--mut);min-height:44px;display:inline-flex;align-items:center
   .mandos{left:20px;right:20px;top:20px}
 }
 @media (min-width:980px){
+  header .wrap{gap:28px}
   nav.nav{display:flex}
   .hero{padding:48px 0 0}
   .hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:40px}
@@ -242,7 +250,7 @@ footer a{color:var(--mut);min-height:44px;display:inline-flex;align-items:center
 <header id="cab"><div class="wrap">
   <a class="marca" href="./" aria-label="Pincart, inicio"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0E6B43"/><path d="M17 36V13h8.5a7.5 7.5 0 0 1 0 15H17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="35" r="3.6" fill="#9BE22D"/></svg>Pincart</a>
   <nav class="nav" aria-label="Secciones"><a href="#lista">Cómo funciona</a><a href="#ruta">La ruta</a><a href="#tiendas">Para supermercados</a><a href="#privacidad">Privacidad</a></nav>
-  <a class="btn" href="app/" id="probarArriba">Probar la demo</a>
+  <a class="pnl" href="panel/" data-panel>Panel<span class="lg">&nbsp;de tienda</span></a><a class="btn" href="app/" id="probarArriba">Probar la demo</a>
 </div></header>
 
 <nav class="riel" id="riel" aria-hidden="true"><span class="hecho" id="hecho"></span><span class="yo" id="yo"></span></nav>
@@ -252,7 +260,7 @@ footer a{color:var(--mut);min-height:44px;display:inline-flex;align-items:center
   <div class="copy">
     <h1 aria-label="Haga su mercado sin dar vueltas"><span aria-hidden="true">Haga</span> <span aria-hidden="true" style="animation-delay:.06s">su</span> <span aria-hidden="true" style="animation-delay:.12s">mercado</span> <span aria-hidden="true" style="animation-delay:.18s">sin</span> <span aria-hidden="true" style="animation-delay:.24s">dar</span> <span aria-hidden="true" style="animation-delay:.3s">vueltas</span></h1>
     <p class="sub">Pincart le dice en qué pasillo está cada producto y lo lleva por la ruta más corta hasta las cajas.</p>
-    <div class="cta"><a class="btn" id="probar" href="app/">Probar la demo<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn sec" href="#tiendas">Soy un supermercado</a><small>En el celular, sin descargar nada. Las tiendas de la demostración son ficticias.</small></div>
+    <div class="cta"><a class="btn" id="probar" href="app/">Probar la demo<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn sec" href="panel/" data-panel>Ver el panel de tienda</a><small>En el celular, sin descargar nada. Las tiendas de la demostración son ficticias.</small></div>
   </div>
   <div class="escena" id="escena" role="img" aria-label="Recorrido de ejemplo en una tienda en 3D">
     <p class="carga" id="carga">Cargando la tienda…</p>
@@ -307,6 +315,7 @@ footer a{color:var(--mut);min-height:44px;display:inline-flex;align-items:center
     <p class="rotulo"><b>4<small>D</small></b>Para supermercados</p>
     <h2>Sepa qué buscan sus clientes y no encuentran</h2>
     <p class="lead">Cada “No lo encontré” y cada búsqueda sin resultado llega a su panel: qué pasillo confunde, qué producto se agota y qué surtido le están pidiendo.</p>
+    <div class="cta"><a class="btn claro" id="aPanel" href="panel/" data-panel>Ver el panel de ejemplo<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
   <div class="tablero">
     <div class="rev">
@@ -316,7 +325,6 @@ footer a{color:var(--mut);min-height:44px;display:inline-flex;align-items:center
         <span><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg>Excel (CSV)</span>
         <span><svg class="ic" viewBox="0 0 24 24"><path d="M8 4c-2 0-2 2-2 4s-2 4-2 4 2 0 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 0-2 4 0 4-2 4"/></svg>JSON</span>
       </div>
-      <div class="cta"><a class="btn claro" id="aPanel" href="panel/">Abrir el panel de demostración<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </div>
     <div class="rev pantalla" id="pantalla">
       <div class="barra"><b id="pNombre">Panel de tienda</b><span id="pRango">Datos simulados</span></div>
@@ -324,6 +332,7 @@ footer a{color:var(--mut);min-height:44px;display:inline-flex;align-items:center
         <div><h3>Dónde no encuentran los productos</h3><div class="caja" id="pPlano"></div></div>
         <div><h3>Lo que buscan y no tienen</h3><div id="pSin"></div></div>
       </div>
+      <a class="abrir" href="panel/" data-panel>Ver el panel completo<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
 </div></section>
@@ -415,6 +424,7 @@ function mostrar(id){
   actual = id;
   for (const b of document.querySelectorAll('#seg button')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
   $('#probar').href = $('#probarArriba').href = 'app/?tienda=' + encodeURIComponent(id);
+  for (const a of document.querySelectorAll('[data-panel]')) a.href = 'panel/?tienda=' + encodeURIComponent(id);
   const D = datos[id], T = D.tienda, MR = motorDe(D), pl = MR.plan(D.listas[0].productos, T.entrada), st = MR.toSteps(pl);
   R = { ...st, total: pl.total, naive: pl.naive };
   s = -1; auto = true; $('#otra').hidden = true; tarjeta();
@@ -495,7 +505,6 @@ function muestraPanel(){
   K.cargar(id, '').then(([S, D]) => {
     const mm = K.modelo(S, D, 7);
     $('#pNombre').textContent = D.tienda.nombre; $('#pRango').textContent = mm.texto + ' · datos simulados';
-    $('#aPanel').href = 'panel/?tienda=' + encodeURIComponent(id);
     const res = K.resumen(mm).filter(r => r.ir === 'sin' || r.ir === 'plano').slice(0, 3);
     $('#tRes').innerHTML = res.map((r, i) => `<li><span class="n">${i + 1}</span><span>${r.html}</span></li>`).join('');
     K.plano($('#pPlano'), mm, { compacto: true });

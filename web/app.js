@@ -638,10 +638,13 @@ function init(data){
   $('#boot').textContent = '';
   const sv = store.get(); list = (sv.list || []).filter(id => P[id]); qty = sv.qty || {}; done = new Set((sv.done || []).filter(id => list.includes(id)));
   for (const b of ['#brandW', '#brandA']) $(b).innerHTML = `${I.logo}Pincart`;
-  $('#wStore').textContent = T.nombre; $('#tStore').textContent = T.nombre; $('#q').placeholder = 'Buscar en ' + T.nombre;
+  $('#wStore').textContent = T.nombre; $('#tStore').textContent = T.nombre.replace(/^(Supermercado|Hipermercado)\s+/, ''); $('#tStoreB').setAttribute('aria-label', T.nombre + '. Cambiar de tienda'); $('#q').placeholder = 'Buscar en ' + T.nombre;
   $('#wKind').textContent = `${T.formato} · ${T.ciudad} · ${T.pasillos.length} pasillos`;
   $('#stores').innerHTML = TIENDAS.map(t => `<a href="?tienda=${encodeURIComponent(t.id)}" class="${t.id === T.id ? 'on' : ''}" ${t.id === T.id ? 'aria-current="true"' : ''}><b>${esc(t.nombre)}</b><span>${esc(t.formato)} · ${t.pasillos} pasillos · ${t.area_m2.toLocaleString('es-CO')} m²</span></a>`).join('');
-  $('#change').addEventListener('click', () => { const w = $('#storesWrap'); w.hidden = !w.hidden; $('#change').setAttribute('aria-expanded', String(!w.hidden)); });
+  const tiendas = abrir => { const w = $('#storesWrap'); w.hidden = !abrir; $('#change').setAttribute('aria-expanded', String(abrir)); if (abrir) requestAnimationFrame(() => w.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); };
+  $('#change').addEventListener('click', () => tiendas($('#storesWrap').hidden));
+  // La tienda de la barra lleva a la entrada con la lista de tiendas abierta
+  $('#tStoreB').addEventListener('click', () => { show('welcome'); scrollTo(0, 0); tiendas(true); });
   AM = MapView($('#mapA')); RM = MapView($('#map'), 64);
   $('#sugg').innerHTML = ['Arroz', 'Leche', 'Huevos', 'Café', 'Pan', 'Frutas', 'Aseo'].map(x => `<button data-q="${x}">${x}</button>`).join('');
   $('#saved').innerHTML = D.listas.map(l => `<button data-list="${l.id}"><span class="t"><b>${esc(l.nombre)}</b><span>${l.productos.length} productos, ${money(l.productos.reduce((a, id) => a + P[id].precio, 0))}</span></span><em>Agregar</em></button>`).join('');

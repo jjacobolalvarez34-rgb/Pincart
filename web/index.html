@@ -78,6 +78,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .stores a.on b::after{content:" · actual";font-weight:500;color:var(--g)}
 .hint{margin:var(--s2) 0 0;font-size:13px;color:var(--mut)}
 .where .link{white-space:nowrap;flex:none}
+/* Tienda actual y cambio de tienda: arriba, a la vista */
+.wfila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--s2);margin-top:var(--s6)}
+.wfila .store{margin-top:0}
+.cambia{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;margin-right:-4px;font-size:14px}
+.cambia .ic,.tsel .ic{width:18px;height:18px;transition:transform .2s}
+.cambia[aria-expanded=true] .ic{transform:rotate(180deg)}
+#storesWrap{animation:sube .3s cubic-bezier(.2,.8,.2,1)}
+#storesWrap .stores{margin-bottom:var(--s2)}
+.tsel{min-height:40px;min-width:0;max-width:100%;padding:6px 8px 6px 12px;border:0;cursor:pointer;transition:transform .12s,background .15s}
+.tsel span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsel:active{transform:scale(.97)}
+.tsel i{flex:none}
 .wtop{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:-6px 0}
 /* Transiciones entre pantallas y entrada escalonada de la bienvenida */
 .anim .view.on{animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}   /* desde la segunda pantalla: la primera pinta de una vez */
@@ -108,14 +120,14 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 </style>
 <section id="welcome" class="view">
   <div class="wtop"><div class="brand" id="brandW"></div><button class="link" id="bCuenta">Ingresar</button></div>
-  <span class="store"><i></i><span id="wModo">Modo tienda activo</span></span>
+  <div class="wfila"><span class="store"><i></i><span id="wModo">Modo tienda activo</span></span><button class="link cambia" id="change" aria-expanded="false" aria-controls="storesWrap">Cambiar de tienda<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div id="storesWrap" hidden><p class="hint">Tiendas de demostración. En una tienda real, la entrada es el código QR del carrito.</p><nav class="stores" id="stores" aria-label="Tiendas"></nav></div>
   <h1>Haga su mercado sin dar vueltas</h1>
   <p>Busque sus productos en <b id="wStore"></b>, vea en qué pasillo están y siga la ruta más corta hasta las cajas.</p>
   <div class="hero" id="heroMap" aria-hidden="true"></div>
   <ol class="how"><li><b>1</b>Arme su lista</li><li><b>2</b>Vea cada producto en el mapa</li><li><b>3</b>Siga la ruta más corta</li></ol>
   <button class="btn w" id="go">Empezar</button>
-  <div class="where"><span id="wKind"></span><button class="link" id="change" aria-expanded="false" aria-controls="storesWrap">Cambiar de tienda</button></div>
-  <div id="storesWrap" hidden><p class="hint">Tiendas de demostración. En una tienda real, la entrada es el código QR del carrito.</p><nav class="stores" id="stores" aria-label="Tiendas"></nav></div>
+  <div class="where"><span id="wKind"></span></div>
 </section>
 
 <!-- Cuenta (opcional) -->
@@ -345,7 +357,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 @keyframes draw{to{stroke-dashoffset:0}}
 </style>
 <section id="app" class="view">
-  <header class="tbar"><div class="brand" id="brandA"></div><span class="store"><i></i><span id="tStore"></span></span><button class="qrb" id="bQR" aria-label="Leer el letrero del pasillo" title="Leer letrero"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v4a1 1 0 0 1-1 1h-4M17 3h2a2 2 0 0 1 2 2v2M17 8V7M21 17v2a2 2 0 0 1-2 2h-2M3 7V5a2 2 0 0 1 2-2h2M7 17h.01M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></svg></button></header>
+  <header class="tbar"><div class="brand" id="brandA"></div><button class="store tsel" id="tStoreB"><i></i><span id="tStore"></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button class="qrb" id="bQR" aria-label="Leer el letrero del pasillo" title="Leer letrero"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v4a1 1 0 0 1-1 1h-4M17 3h2a2 2 0 0 1 2 2v2M17 8V7M21 17v2a2 2 0 0 1-2 2h-2M3 7V5a2 2 0 0 1 2-2h2M7 17h.01M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></svg></button></header>
   <p id="sinRed" class="sinred" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.5-1.8M1.4 9a15 15 0 0 1 4.5-2.9M22.6 9A15 15 0 0 0 10.7 5M12 20h.01"/></svg><span></span></p>
 
   <div class="pane" id="pSearch">
@@ -455,7 +467,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
   #welcome>*{grid-column:2}
   #welcome .hero{grid-column:1;grid-row:1/-1;margin:0;height:calc(100dvh - 40px)}
   #welcome .hero svg{max-height:calc(100dvh - 40px)}
-  #welcome .store{margin-top:var(--s3);justify-self:start}
+  #welcome .wfila{margin-top:var(--s3)}
   #welcome h1{font-size:26px}
   .how{display:none}
   #app.on{display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
