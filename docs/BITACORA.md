@@ -2,6 +2,10 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (mañana): Despliegue en Cloudflare Workers
+- Jacobo creó el proyecto como Worker (Cloudflare corre `npx wrangler deploy`), y el wrangler.toml estaba hecho para Pages: falló con "Missing entry-point to Worker script or to assets directory".
+- Decisión: pasar wrangler.toml a Workers con archivos estáticos (`[assets] directory = ./dist/sitio`) y un paso `[build]` que corre `node scripts/sitio.mjs`, así no depende del comando de build del panel de Cloudflare. No se probó con wrangler en local para no descargarlo.
+
 ## 2026-12-17 (mañana): Tienda y panel a la vista
 - Jacobo: el botón de tienda y el panel de ejemplo estaban escondidos.
 - **App:** "Cambiar de tienda" subió de la última línea de la bienvenida a la fila de arriba, junto a "Modo tienda activo", con su lista desplegable ahí mismo. En la barra de la app, la tienda ya no se parte en dos líneas (nombre corto, "La Floresta", con flecha) y es un botón que lleva a la lista de tiendas.

@@ -2,7 +2,7 @@
 // Completa la lista del trabajador de servicio (para que la app funcione sin internet) con todos los
 // archivos de la app y le pone una versión por contenido, así cada publicación renueva lo guardado.
 // Uso: node scripts/sitio.mjs      Probar: npx --yes serve dist/sitio -l 5174
-// Cloudflare Pages: carpeta de salida dist/sitio (ver wrangler.toml). Vercel: ver vercel.json.
+// Cloudflare Workers: wrangler.toml arma y sube dist/sitio con "npx wrangler deploy". Vercel: ver vercel.json.
 import { readdirSync, statSync, mkdirSync, rmSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
