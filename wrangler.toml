@@ -1,0 +1,13 @@
+# Cloudflare Pages (recomendado, ver "Para decidir" en docs/PENDIENTES.md).
+# Publicar: node scripts/sitio.mjs && npx wrangler pages deploy dist/sitio --project-name pincart
+# (necesita una cuenta de Cloudflare: lo hace Jacobo; nada se publica solo)
+name = "pincart"
+pages_build_output_dir = "dist/sitio"
+compatibility_date = "2026-12-01"
+
+# Base de datos D1 (cuando se cree: npx wrangler d1 create pincart y pegar aquí el id)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "pincart"
+# database_id = "PEGAR-AQUI"
+# migrations_dir = "db/migraciones"

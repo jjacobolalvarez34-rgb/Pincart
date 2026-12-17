@@ -9,13 +9,13 @@ export const tienda = id => JSON.parse(leer(`web/tiendas/${id}.json`));
 export const tiendas = () => indice().map(t => ({ ...t, datos: JSON.parse(leer('web/' + t.archivo)) }));
 export const appJs = () => leer('web/app.js');
 export function iconos(){
-  const m = appJs().match(/const ICONS = (\{.*?\});\n/s);
-  if (!m) throw new Error('No se encontró const ICONS en web/app.js');
+  const m = leer('web/iconos.js').match(/const ICONS = (\{.*?\});\n/s);
+  if (!m) throw new Error('No se encontró const ICONS en web/iconos.js');
   return JSON.parse(m[1]);
 }
 export function tipos(){
-  const m = appJs().match(/const DEPT = \{([\s\S]*?)\n\};/);
-  if (!m) throw new Error('No se encontró const DEPT en web/app.js');
+  const m = leer('web/colores.js').match(/const DEPT = \{([\s\S]*?)\n  \};/);
+  if (!m) throw new Error('No se encontró const DEPT en web/colores.js');
   return new Set([...m[1].matchAll(/(\w+): \[/g)].map(x => x[1]));
 }
 export function motor(T, productos){

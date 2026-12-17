@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Landing, publicación y sin internet
+- **Landing** (`sitio/index.html`): poco texto, la tienda en 3D recorriendo sola la ruta, cambio entre supermercado e hipermercado, metros de la ruta frente al orden de la lista, tres pasos con muestras reales y una sola acción ("Probar la demo"). three.js se carga después del primer pintado. En la landing la rueda del mouse no hace zoom (para no robar el desplazamiento) y el 3D deja pasar el gesto vertical.
+- **Publicación:** `node scripts/sitio.mjs` arma `dist/sitio` (landing en `/`, app en `/app/`) con cabeceras de seguridad y caché; `wrangler.toml` (Cloudflare Pages, recomendado) y `vercel.json`. No se publicó nada: falta la cuenta (Para decidir).
+- **Sin internet:** `web/sw.js` guarda la app al instalarse (lista y versión por contenido las pone el script) y los datos de tienda se responden de lo guardado y se actualizan en segundo plano. Manifiesto PWA con íconos generados del logo provisional. `scripts/prueba-sitio.mjs` comprueba: landing sin errores ni recursos externos, y la app abre, arma la ruta y muestra el 3D **sin red** después de la primera visita.
+- Colores e íconos de producto salen de `app.js` a `web/colores.js` y `web/iconos.js` para compartirlos con la landing.
+- Ajustes del 3D vistos en las capturas: lente de 62° durante el recorrido (con 40° en celular vertical se veía como por un tubo), la cámara nunca queda a menos de 15 unidades del destino, letreros de sección, entrada, cajas y pasillos con tamaño fijo en pantalla, lo que vende cada pasillo solo se ve de cerca, y el número de la parada actual ya no se monta sobre "Vaya aquí".
+- Pruebas 36/36, prueba de usuario 0 errores, prueba del sitio OK.
+
 ## 2026-12-17 (madrugada): App nativa, cuenta y renders
 - **Capacitor 7** (no el 8: pide Node 24 y el equipo tiene Node 22) con `@capacitor/app`, `splash-screen` y `status-bar`. `npx cap add android` hecho; `android/local.properties` apunta a `D:\Android\sdk`. **Contratiempo:** no hay JDK 21 (solo Java 1.8), así que el APK aún no compila; quedó en "Necesita a la persona" con la propuesta de instalarlo en D:.
 - `web/nativo.js`: barra de estado clara y botón Atrás de Android (recorrido -> lista -> bienvenida -> minimizar). En el navegador no hace nada.

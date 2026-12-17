@@ -90,7 +90,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     // Tapete verde de la entrada y su letrero
     const m = hor ? [lo, d.y1 > H / 2 ? H - 5 : 0, hi - lo, 5] : [d.x1 > W / 2 ? W - 5 : 0, lo, 5, hi - lo];
     bloque(m[0], m[1], m[2], m[3], .08, 0xCFE3D6);
-    const s = letrero('Entrada', 2.4, { fondo: '#0E6B43' }); s.position.copy(P(m[0] + m[2] / 2, m[1] + m[3] / 2, 6)); sc.add(s);
+    const s = letrero('Entrada', 0, { fondo: '#0E6B43' }, true, 20); s.position.copy(P(m[0] + m[2] / 2, m[1] + m[3] / 2, 6)); sc.add(s);
   }
 
   // ---------- Góndolas armadas como las de verdad ----------
@@ -166,14 +166,16 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   }
 
   // ---------- Letreros colgantes de pasillo (número y lo que vende, en los dos extremos) ----------
+  // Lo que vende solo se muestra en los pasillos cercanos a la cámara (de lejos se amontona); el número, siempre.
+  const categorias = [];
   for (const a of T.pasillos) {
     const L = Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]), ux = (a.b[0] - a.a[0]) / L, uy = (a.b[1] - a.a[1]) / L;
     for (const k of [-1, 1]) {
       const [px, py] = k < 0 ? a.a : a.b;
-      const n = letrero(String(a.numero), 2.6, { fondo: '#17201B', px: 72 });
+      const n = letrero(String(a.numero), 0, { fondo: '#17201B', px: 72 }, true, 22);
       n.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 3.6)); sc.add(n);
-      const c = letrero(a.categoria, 1.3, { fondo: '#ffffff', color: '#17201B', px: 52, peso: 600, borde: 4, bordeColor: '#17201B' });
-      c.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 1.7)); sc.add(c);
+      const c = letrero(a.categoria, 0, { fondo: '#ffffff', color: '#17201B', px: 52, peso: 600, borde: 4, bordeColor: '#17201B' }, true, 15);
+      c.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 1.7)); sc.add(c); categorias.push(c);
     }
   }
 
@@ -208,7 +210,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     mi.count = k;
     if (mi.instanceColor) mi.instanceColor.needsUpdate = true;
     sc.add(mi);
-    const s = letrero(x.nombre, isla ? 4 : 3.2, { fondo: '#ffffff', color: fi, borde: 6, bordeColor: fi });
+    const s = letrero(x.nombre, 0, { fondo: '#ffffff', color: fi, borde: 6, bordeColor: fi }, true, 20);
     s.position.copy(P(x.x + x.w / 2, x.y + x.h / 2, altoS + (isla ? 7 : 5.5))); sc.add(s);
     void tapa;
   }
@@ -224,7 +226,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       const luz = letrero(String(i + 1), 1.6, { fondo: '#9BE22D', color: '#17201B', px: 56 }); luz.position.copy(P(x + (hz ? w / 2 : .5), y + (hz ? .5 : w / 2), 5.9)); sc.add(luz);
       void poste;
     }
-    const s = letrero('Cajas', 3.2, { fondo: '#17201B' }); s.position.copy(P(z.x + z.w / 2, z.y + z.h / 2, 9)); sc.add(s);
+    const s = letrero('Cajas', 0, { fondo: '#17201B' }, true, 20); s.position.copy(P(z.x + z.w / 2, z.y + z.h / 2, 9)); sc.add(s);
   }
 
   // ---------- Ruta, "Usted está aquí" y "Vaya aquí" ----------
@@ -286,6 +288,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       else if (empezo && i === s) tramoAhora = tubo(st.path, .95, matAhora, 1);
       else tubo(st.path, .7, empezo ? matLuego : matAhora, .9);
       // número de la parada flotando sobre ella
+      if (i === s) return;   // la parada actual la marca "Vaya aquí"
       const [x, y] = centroPaso(st), hecho = st.items.every(p => p.st !== 'pend');
       const t = letrero(String(i + 1), 0, { fondo: i === s ? '#0E6B43' : hecho ? '#9AA6A0' : '#ffffff', color: i === s || hecho ? '#fff' : '#0E6B43', borde: i === s || hecho ? 0 : 8, bordeColor: '#0E6B43', radio: .5, px: 64 }, i === s ? false : true, i === s ? 30 : 22);
       t.position.copy(P(x, y, ALTO_G + (i === s ? 7.5 : 6))); t.userData = { base: t.position.y, fase: i }; numeros.add(t);
@@ -388,7 +391,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   });
   const suelta = e => { dedos.delete(e.pointerId); pellizco = dedos.size === 2 ? sep() : 0; };
   el.addEventListener('pointerup', suelta); el.addEventListener('pointercancel', suelta);
-  el.addEventListener('wheel', e => { e.preventDefault(); zoomU = Math.max(.35, Math.min(1.8, zoomU * (1 + Math.max(-.25, Math.min(.25, e.deltaY * .001))))); tocado(); objetivo(); }, { passive: false });
+  if (opts.rueda !== false) el.addEventListener('wheel', e => { e.preventDefault(); zoomU = Math.max(.35, Math.min(1.8, zoomU * (1 + Math.max(-.25, Math.min(.25, e.deltaY * .001))))); tocado(); objetivo(); }, { passive: false });
 
   // ---------- Ciclo: siempre animado mientras se ve ----------
   let vivo = true, visible = true, activo = true, raf = 0, ult = performance.now(), primera = true;
@@ -401,12 +404,19 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       const u = (ahora - tour.t0) / 1000 / tour.dur;
       if (u > 1.35) { tour = null; objetivo(); }
       else {
-        const e = suave(Math.min(1, u)), d = e * tour.L, c = sobre(tour.pts, d - 11), m = sobre(tour.pts, d + 9);
+        // la cámara va 13 unidades detrás del punto que avanza, a 2,9 m de altura; al llegar mira el producto
+        const e = suave(Math.min(1, u)), d = e * tour.L, c = sobre(tour.pts, d - 13 - e * 4), m = sobre(tour.pts, d + 9);
         const mira = P(m.x, m.y, 1.8), fin = P(tour.fin[0], tour.fin[1], 1.6), w = Math.max(0, Math.min(1, (e - .6) / .4));
-        quierePos.copy(P(c.x, c.y, 5.6)); quiereMira.copy(mira.lerp(fin, w * w));
+        quierePos.copy(P(c.x, c.y, 5.8 + e * 2.2)); quiereMira.copy(mira.lerp(fin, w * w * .85));
+        // nunca pegada al destino: al menos 15 unidades en el piso (si no, una nevera llena toda la pantalla)
+        const dx = quierePos.x - fin.x, dz = quierePos.z - fin.z, dd = Math.hypot(dx, dz);
+        if (dd < 15) { const k2 = dd > .01 ? 15 / dd : 0; quierePos.x = fin.x + (dd > .01 ? dx * k2 : 0); quierePos.z = fin.z + (dd > .01 ? dz * k2 : 15); }
         k = 1 - Math.exp(-real * 4.5);
       }
     }
+    // Lente: abierto (62°) en el recorrido, como la cámara de un teléfono; cerrado (40°) en las vistas desde arriba
+    const fovQ = tour && sigue ? 62 : 40;
+    if (Math.abs(cam.fov - fovQ) > .05) { cam.fov += (fovQ - cam.fov) * k; cam.updateProjectionMatrix(); fijos.forEach(escalaFija); }
     if (primera) { camPos.copy(quierePos).add(new TH.Vector3(0, grande * .5, grande * .3)); camMira.copy(quiereMira); primera = false; }
     camPos.lerp(quierePos, k); camMira.lerp(quiereMira, k);
     cam.position.copy(camPos); cam.lookAt(camMira);
@@ -432,6 +442,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       }
       yo.children[1].position.y = 1.25 + Math.abs(Math.sin(t * 3)) * (cm ? .12 : .03);   // paso o respiración
     }
+    for (const c of categorias) c.visible = c.position.distanceToSquared(cam.position) < 55 * 55;
     r.render(sc, cam);
     pedir();
   }
@@ -452,7 +463,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   const api = {
     el,
     ruta,
-    estado: () => ({ tour: !!tour, sigue, paso, cam: cam.position.toArray().map(n => +n.toFixed(1)) }),
+    estado: () => ({ tour: !!tour, sigue, paso, cam: cam.position.toArray().map(n => +n.toFixed(1)), mira: camMira.toArray().map(n => +n.toFixed(1)), fin: tour ? P(tour.fin[0], tour.fin[1]).toArray().map(n => +n.toFixed(1)) : null }),
     seguir(v) { sigue = v; if (v) { giro = 0; inclina = 0; zoomU = 1; empezarTour(); } else tour = null; objetivo(); },
     vista() { sigue = false; tour = null; giro = 0; inclina = 0; zoomU = 1; general(); },
     girar(v) { giro = v; objetivo(); },

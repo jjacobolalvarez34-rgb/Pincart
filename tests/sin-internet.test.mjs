@@ -16,6 +16,19 @@ test('index.html y app.js no cargan nada de internet (fuentes, scripts, estilos)
   }
 });
 
+test('la landing (sitio/index.html) tampoco carga nada de internet', () => {
+  const html = readFileSync(new URL('../sitio/index.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const externas = [...html.matchAll(/(?:src|href)\s*=\s*["'](https?:)?\/\/[^"']+|url\(\s*["']?(https?:)?\/\/[^)]+\)/g)].map(m => m[0]);
+  assert.deepEqual(externas, [], 'la landing carga recursos de internet');
+});
+
+test('la app trae manifiesto, íconos y trabajador de servicio', () => {
+  for (const f of ['manifest.webmanifest', 'sw.js', 'icono.svg', 'icono-192.png', 'icono-512.png'])
+    assert.ok(existsSync(web(f)), `falta web/${f}`);
+  const m = JSON.parse(leer('manifest.webmanifest'));
+  for (const i of m.icons) assert.ok(existsSync(web(i.src)), `el manifiesto pide ${i.src} y no existe`);
+});
+
 test('la fuente y three.js están dentro del proyecto, con su licencia', () => {
   for (const f of ['fonts/instrument-sans-latin.woff2', 'fonts/OFL.txt', 'vendor/three-pincart.min.js', 'vendor/three-LICENSE.txt'])
     assert.ok(existsSync(web(f)), `falta web/${f}`);

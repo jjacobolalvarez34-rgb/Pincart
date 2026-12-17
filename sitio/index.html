@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pincart · Haga su mercado sin dar vueltas</title>
+<meta name="description" content="Pincart le muestra en qué pasillo está cada producto y la ruta más corta por el supermercado. Funciona en el celular, sin señal dentro del local.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="app/icono.svg" type="image/svg+xml">
+<link rel="preload" href="app/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Sans";src:url(app/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#17201B;--mut:#5E6862;--line:#E4E8E5;--band:#F5F7F6;--g:#0E6B43;--g2:#0B5A38;--gl:#E7F3EC;--lime:#9BE22D;
+--f:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.08}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:12px;background:var(--g);color:#fff;font-weight:600;text-decoration:none;transition:background .15s,transform .1s}
+.btn:active{background:var(--g2);transform:scale(.98)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.btn:hover svg{transform:translateX(3px)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.borde{border-bottom-color:var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding-top:var(--safe-t)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.01em}
+.marca svg{width:32px;height:32px}
+header .link{min-height:44px;display:inline-flex;align-items:center;padding:0 4px;font-weight:600;color:var(--g);text-decoration:none}
+
+/* Portada: la tienda en 3D es el mensaje */
+.hero{padding:20px 0 40px}
+.hero .wrap{display:grid;gap:20px}
+.hero h1{font-size:clamp(36px,9vw,64px);max-width:12ch}
+.hero p.sub{margin:12px 0 0;color:var(--mut);font-size:18px;max-width:30ch}
+.escena{position:relative;height:min(64vh,560px);min-height:380px;border-radius:20px;overflow:hidden;background:#F1F4F2;isolation:isolate}
+.escena canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.escena .carga{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px;transition:opacity .4s}
+.escena.lista .carga{opacity:0;pointer-events:none}
+.paso{position:absolute;left:12px;top:12px;right:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.paso span{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(23,32,27,.12);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:aparece .35s cubic-bezier(.2,.8,.2,1)}
+.paso b{flex:none;display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--g);color:#fff;font-size:14px}
+@keyframes aparece{from{opacity:0;transform:translateY(-6px)}}
+.mandos{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(23,32,27,.12)}
+.seg button{min-height:44px;padding:0 14px;border-radius:9px;font-size:15px;font-weight:600;color:var(--mut);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.otra{min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(23,32,27,.12);font-size:15px;font-weight:600}
+.ahorro{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 20px;font-size:16px;color:var(--mut)}
+.ahorro b{color:var(--ink);font-size:28px;letter-spacing:-.02em}
+.ahorro .g{color:var(--g)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.cta small{color:var(--mut);font-size:14px}
+
+/* Cómo funciona: tres pasos, cada uno con su muestra real de la app */
+.como{padding:48px 0;border-top:1px solid var(--line)}
+.como h2{font-size:clamp(28px,6vw,40px);max-width:16ch}
+.pasos{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:28px}
+.pasos li{display:grid;gap:12px;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.pasos li.ve{opacity:1;transform:none}
+.pasos li:nth-child(2){transition-delay:.08s}.pasos li:nth-child(3){transition-delay:.16s}
+.pasos h3{margin:0;font-size:20px;font-weight:600;display:flex;gap:10px;align-items:center}
+.pasos h3 i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--band);font-size:14px}
+.pasos p{margin:0;color:var(--mut);max-width:34ch}
+.muestra{border:1px solid var(--line);border-radius:14px;padding:6px 14px;background:#fff}
+.fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fila:last-child{border-bottom:0}
+.th{flex:none;width:40px;height:40px;border-radius:9px;display:grid;place-items:center}
+.th svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fila .n{flex:1;font-size:16px}
+.dir{flex:none;display:inline-flex;align-items:baseline;gap:4px;padding:3px 8px;border-radius:6px;background:var(--ink);color:#fff;font-weight:700;font-size:14px}
+.dir small{font-size:12px;opacity:.8;padding-left:4px;border-left:1px solid currentColor}
+.dir.grande{font-size:30px;padding:8px 14px;border-radius:10px}.dir.grande small{font-size:18px}
+.donde{display:flex;align-items:center;gap:14px;padding:12px 0}
+.donde p{color:var(--ink);font-weight:600}
+.donde span{display:block;color:var(--mut);font-weight:400;font-size:15px}
+.mini{display:block;width:100%;height:auto}
+.mini .r{fill:none;stroke:var(--g);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
+.ve .mini .r{animation:traza 2.4s .3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+
+.sin{padding:48px 0;background:var(--band)}
+.sin .wrap{display:grid;gap:12px}
+.sin h2{font-size:clamp(26px,5.5vw,36px);max-width:18ch}
+.sin p{margin:0;color:var(--mut);max-width:40ch}
+.final{padding:56px 0 calc(56px + var(--safe-b));text-align:left}
+.final h2{font-size:clamp(28px,6vw,44px);max-width:14ch;margin-bottom:20px}
+footer{border-top:1px solid var(--line);padding:20px 0 calc(20px + var(--safe-b));font-size:14px;color:var(--mut)}
+
+@media (min-width:900px){
+  .hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:40px}
+  .hero .copy.a{grid-column:1;grid-row:1;align-self:end}
+  .hero .copy.b{grid-column:1;grid-row:2;align-self:start}
+  .escena{grid-column:2;grid-row:1/3;height:640px}
+  .pasos{grid-template-columns:repeat(3,1fr);gap:32px}
+  .sin .wrap{grid-template-columns:1fr 1fr;align-items:center}
+}
+</style>
+</head>
+<body>
+<header id="cab"><div class="wrap">
+  <a class="marca" href="./" aria-label="Pincart, inicio"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0E6B43"/><path d="M17 36V13h8.5a7.5 7.5 0 0 1 0 15H17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="35" r="3.6" fill="#9BE22D"/></svg>Pincart</a>
+  <a class="link" href="app/">Probar la demo</a>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div class="copy a">
+    <h1>Haga su mercado sin dar vueltas</h1>
+    <p class="sub">Pincart le muestra en qué pasillo está cada producto y la ruta más corta hasta las cajas.</p>
+  </div>
+  <div class="escena" id="escena" aria-label="Recorrido de ejemplo en una tienda en 3D" role="img">
+    <p class="carga" id="carga">Cargando la tienda…</p>
+    <div class="paso" id="paso" aria-live="polite"></div>
+    <div class="mandos">
+      <div class="seg" role="group" aria-label="Tienda de ejemplo" id="seg"></div>
+      <button class="otra" id="otra" hidden>Ver el recorrido</button>
+    </div>
+  </div>
+  <div class="copy b">
+    <p class="ahorro" id="ahorro" aria-live="polite"></p>
+    <div class="cta"><a class="btn" id="probar" href="app/">Probar la demo<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><small>En el celular, sin descargar nada.</small></div>
+  </div>
+</div></section>
+
+<section class="como"><div class="wrap">
+  <h2>Tres pasos, una mano libre</h2>
+  <ol class="pasos" id="pasos">
+    <li>
+      <h3><i>1</i>Arme su lista</h3>
+      <p>Busque o use una lista guardada. Cada producto trae su dirección.</p>
+      <div class="muestra" id="mLista"></div>
+    </li>
+    <li>
+      <h3><i>2</i>Sepa dónde está</h3>
+      <p>Pasillo y tramo, siempre igual: en la lista, el mapa y el recorrido.</p>
+      <div class="muestra"><div class="donde"><span class="dir grande">3<small>B</small></span><p>Pasillo 3, tramo B<span>Arroz, a su izquierda</span></p></div></div>
+    </li>
+    <li>
+      <h3><i>3</i>Siga la ruta</h3>
+      <p>Una parada a la vez, de la entrada a las cajas, sin devolverse.</p>
+      <div class="muestra"><svg class="mini" viewBox="0 0 300 150" aria-hidden="true"><rect x="2" y="2" width="296" height="146" rx="10" fill="#F7F8F7" stroke="#D3D9D5"/><g fill="#DCE1DD"><rect x="40" y="20" width="10" height="90" rx="2"/><rect x="80" y="20" width="10" height="90" rx="2"/><rect x="120" y="20" width="10" height="90" rx="2"/><rect x="160" y="20" width="10" height="90" rx="2"/><rect x="200" y="20" width="10" height="90" rx="2"/><rect x="240" y="20" width="10" height="90" rx="2"/></g><path class="r" style="--l:760" d="M20 140V125H65V30H105V115H185V30H225V125H280"/><circle cx="20" cy="140" r="6" fill="#2B6FD6" stroke="#fff" stroke-width="2"/><circle cx="280" cy="125" r="6" fill="#0E6B43" stroke="#fff" stroke-width="2"/></svg></div>
+    </li>
+  </ol>
+</div></section>
+
+<section class="sin"><div class="wrap">
+  <h2>Funciona aunque no haya señal</h2>
+  <p>El mapa y su lista quedan guardados en el celular. Dentro del local, donde casi nunca hay buena señal, la guía sigue funcionando.</p>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>Pruébelo con una tienda de ejemplo</h2>
+  <a class="btn" href="app/">Probar la demo<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div></section>
+</main>
+
+<footer><div class="wrap">Pincart está en desarrollo. Las tiendas de la demostración son ficticias.</div></footer>
+
+<script src="app/colores.js"></script>
+<script src="app/iconos.js"></script>
+<script src="app/motor-ruta.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { tono } = PincartColores;
+const m = n => Math.round(n).toLocaleString('es-CO') + ' m';
+addEventListener('scroll', () => $('#cab').classList.toggle('borde', scrollY > 8), { passive: true });
+
+// Los pasos aparecen al llegar a ellos
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('ve'); io.unobserve(e.target); } }), { threshold: .25 });
+document.querySelectorAll('.pasos li').forEach(li => io.observe(li));
+
+// Tienda de ejemplo en 3D: la ruta se recorre sola; si la persona mueve la vista, se detiene y aparece "Ver el recorrido"
+let TIENDAS = [], datos = {}, G = null, R = null, s = -1, reloj = 0, auto = true, actual = null;
+const cargar = src => new Promise((ok, no) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
+const nombreParada = (T, st) => st.key[0] === 's' ? (T.secciones.find(z => z.id === st.key.slice(1)) || {}).nombre : 'Pasillo ' + st.key.slice(1);
+
+function rotulo(T){
+  const n = R.steps.length;
+  $('#paso').innerHTML = s < 0 ? `<span>Su ruta: ${n} paradas, ${m(R.total)}</span>` : s < n ? `<span><b>${s + 1}</b>${esc(nombreParada(T, R.steps[s]))}</span>` : `<span><b>${n + 1}</b>A las cajas</span>`;
+}
+function siguiente(){
+  clearTimeout(reloj); if (!auto || !R) return;
+  const n = R.steps.length;
+  s = s >= n ? -1 : s + 1;
+  G.ruta(R, s); G.seguir(s >= 0); if (s < 0) G.vista();
+  rotulo(datos[actual].tienda);
+  reloj = setTimeout(siguiente, s < 0 ? 3200 : 6200);
+}
+function mostrar(id){
+  actual = id;
+  for (const b of document.querySelectorAll('#seg button')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+  $('#probar').href = 'app/?tienda=' + encodeURIComponent(id);
+  const D = datos[id], T = D.tienda, P = {}; D.productos.forEach(p => P[p.id] = p);
+  const MR = PincartMotor(T, P), pl = MR.plan(D.listas[0].productos, T.entrada), st = MR.toSteps(pl);
+  R = { ...st, total: pl.total };
+  $('#ahorro').innerHTML = `<span>Ruta de Pincart <b class="g">${m(pl.total)}</b></span><span>En el orden de la lista <b>${m(pl.naive)}</b></span>`;
+  if (G) G.destruir();
+  G = PincartTienda3D(THREE, $('#escena'), T, { tono, productos: D.productos, arriba: 56, rueda: false, alMover: () => { auto = false; clearTimeout(reloj); $('#otra').hidden = false; } });
+  if (!G){ $('#carga').textContent = 'Su equipo no muestra 3D. Pruebe la demo: el plano funciona igual.'; return; }
+  $('#escena').insertBefore(G.el, $('#paso'));
+  $('#escena').classList.add('lista');
+  s = -1; auto = true; $('#otra').hidden = true; G.ruta(R, -1); G.vista(); rotulo(T);
+  clearTimeout(reloj); reloj = setTimeout(siguiente, 2600);
+}
+$('#otra').addEventListener('click', () => { auto = true; $('#otra').hidden = true; s = -1; siguiente(); });
+$('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.id !== actual) mostrar(b.dataset.id); });
+
+fetch('app/tiendas/index.json').then(r => r.json()).then(ix => {
+  TIENDAS = ix.tiendas.slice().sort((a, b) => a.area_m2 - b.area_m2);
+  $('#seg').innerHTML = TIENDAS.map(t => `<button data-id="${esc(t.id)}" aria-pressed="false">${esc(t.formato)}</button>`).join('');
+  return Promise.all(TIENDAS.map(t => fetch('app/' + t.archivo).then(r => r.json()).then(d => datos[t.id] = d)));
+}).then(() => {
+  // three.js (560 KB) llega después del primer pintado, sin frenar la página
+  const ir = () => cargar('app/vendor/three-pincart.min.js').then(() => cargar('app/tienda-3d.js')).then(() => mostrar(TIENDAS[0].id))
+    .catch(() => { $('#carga').textContent = 'No se pudo cargar la vista 3D.'; });
+  'requestIdleCallback' in window ? requestIdleCallback(ir, { timeout: 1200 }) : setTimeout(ir, 300);
+}).catch(() => { $('#carga').textContent = 'No se pudo cargar la tienda de ejemplo.'; });
+
+// Muestra de lista con los mismos colores y direcciones que la app
+fetch('app/tiendas/index.json').then(r => r.json()).then(ix => fetch('app/' + ix.tiendas.slice().sort((a, b) => a.area_m2 - b.area_m2)[0].archivo)).then(r => r.json()).then(D => {
+  const T = D.tienda, sec = id => T.secciones.find(z => z.id === id);
+  const fila = p => {
+    const [b, c] = tono(p.tipo);
+    const dir = p.pasillo ? `${p.pasillo}` : sec(p.seccion).codigo;
+    return `<div class="fila"><span class="th" style="background:${b};color:${c}" aria-hidden="true"><svg viewBox="0 0 24 24">${PincartIconos[p.icono] || ''}</svg></span><span class="n">${esc(p.nombre)}</span><span class="dir">${esc(dir)}</span></div>`;
+  };
+  const ids = D.listas[0].productos.slice(0, 3);
+  $('#mLista').innerHTML = ids.map(id => fila(D.productos.find(p => p.id === id))).join('');
+}).catch(() => {});
+}
+</script>
+</body>
+</html>

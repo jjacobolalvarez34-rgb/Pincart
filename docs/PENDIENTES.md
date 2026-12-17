@@ -24,8 +24,6 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] Revisar cada mañana la rama `nocturno/...` si el modo nocturno corrió, y unirla a main si está bien.
 
 ## Próximo
-- [ ] Landing con poco texto y la tienda en 3D interactiva (reutiliza `motor-ruta.js` y `tienda-3d.js`): elegir tienda, ver la ruta y los metros que ahorra.
-- [ ] Publicación: `scripts/sitio.mjs` arma `dist/sitio` (landing en `/`, app en `/app/`), `_headers` y `wrangler.toml` para Cloudflare, `vercel.json` para Vercel, manifiesto PWA y service worker para que funcione sin internet.
 - [ ] Base de datos: esquema SQLite / D1 (tiendas, pasillos, secciones, productos, ubicaciones, listas), semilla generada desde `datos/` y exportación al JSON de cada tienda.
 - [ ] `docs/MARKETING.md` para el agente de marketing.
 - [ ] Documentación: `docs/DISENO.md` (proceso y catálogo de colores por tipo), `ARCHITECTURE.md`, `docs/METODOS.md` (motor-ruta, tienda-3d, cuenta, nativo) y `docs/REFERENCIAS.md` (three empaquetado, Lucide, fuente local).
@@ -41,6 +39,7 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 ## Bloqueadas
 
 ## Hecho
+- [x] Landing con la tienda en 3D, sitio listo para Cloudflare Pages o Vercel (`node scripts/sitio.mjs`), PWA que abre sin internet.
 - [x] Guía en 3D "Usted está aquí -> Vaya aquí" con recorrido de cámara por el pasillo (2026-12-17).
 - [x] Plano 2D con globos de "Usted está aquí" y "Vaya aquí", y góndolas del color de su pasillo.
 - [x] Animaciones siempre activas, sin depender de "reducir movimiento" ni del ahorro de batería.

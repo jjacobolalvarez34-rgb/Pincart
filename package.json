@@ -7,7 +7,9 @@
     "tiendas": "node scripts/generar-tiendas.mjs",
     "servir": "npx --yes serve web -l 5173",
     "sincronizar": "npx cap sync",
-    "android": "npx cap open android"
+    "android": "npx cap open android",
+    "sitio": "node scripts/sitio.mjs",
+    "ver-sitio": "node scripts/sitio.mjs && npx --yes serve dist/sitio -l 5174"
   },
   "repository": {
     "type": "git",
