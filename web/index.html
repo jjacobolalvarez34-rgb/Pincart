@@ -79,6 +79,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 /* Transiciones entre pantallas y entrada escalonada de la bienvenida */
 .anim .view.on{animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}   /* desde la segunda pantalla: la primera pinta de una vez */
 @keyframes entra{from{opacity:0;transform:translateY(10px)}}
+/* Respuesta de cada acción: corta, una sola vez, sobre lo que cambió */
+.anim .nueva .row,.anim .nueva .gh{animation:fila .3s cubic-bezier(.2,.8,.2,1) backwards}
+.nueva .row:nth-child(2){animation-delay:30ms}.nueva .row:nth-child(3){animation-delay:60ms}.nueva .row:nth-child(4){animation-delay:90ms}
+.nueva .row:nth-child(5){animation-delay:120ms}.nueva .row:nth-child(6){animation-delay:150ms}.nueva .row:nth-child(n+7){animation-delay:180ms}
+@keyframes fila{from{opacity:0;transform:translateY(8px)}}
+.anim .nueva .pin .cae{animation:cae .42s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--i) * 35ms)}
+@keyframes cae{from{opacity:0;transform:translateY(-16px)}}
+.qty.pop{animation:crece .28s cubic-bezier(.3,1.5,.5,1)}
+@keyframes crece{from{transform:scale(.6);opacity:.3}}
+output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-out}
+@keyframes sube1{from{transform:translateY(7px);opacity:0}}@keyframes baja1{from{transform:translateY(-7px);opacity:0}}
+.tabs .n.bump{animation:bump .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.35)}}
+.chk.pop{animation:latido .3s ease-out}.chk.pop svg{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes latido{35%{transform:scale(.84)}}
+#card.paso{animation:quieto .45s}#card.paso>:not(.acts):not(.bar){animation:lado .3s cubic-bezier(.2,.8,.2,1) backwards}
+#card.paso>:not(.acts):not(.bar):nth-child(2){animation-delay:25ms}#card.paso>:not(.acts):not(.bar):nth-child(3){animation-delay:50ms}#card.paso>:not(.acts):not(.bar):nth-child(n+4){animation-delay:80ms}
+@keyframes lado{from{opacity:0;transform:translateX(var(--dx,18px))}}@keyframes quieto{to{opacity:1}}
+.pick b{transition:color .2s}
 #welcome.on>:not(:first-child){animation:sube .5s cubic-bezier(.2,.8,.2,1) backwards}
 #welcome.on>:nth-child(2){animation-delay:.05s}#welcome.on>:nth-child(3){animation-delay:.1s}#welcome.on>:nth-child(4){animation-delay:.15s}
 #welcome.on>:nth-child(5){animation-delay:.2s}#welcome.on>:nth-child(6){animation-delay:.26s}#welcome.on>:nth-child(n+7){animation-delay:.32s}

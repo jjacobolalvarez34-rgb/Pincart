@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Ritmo y respuesta de cada botón
+- Cada acción responde sobre lo que cambió, una sola vez: agregar convierte el botón en el control de cantidad con un rebote; más y menos mueven el número hacia arriba o hacia abajo; el contador de la pestaña Mi lista late cuando cambia; marcar un producto hace un pulso en la casilla.
+- Al abrir una pestaña o buscar, las filas entran escalonadas (30 ms entre filas, tope 180 ms) y en el mapa los pines caen uno tras otro. Al agregar o quitar no se repite: `sync()` quita la marca `.nueva`.
+- En el recorrido, la tarjeta de la parada entra del lado hacia el que avanza (derecha al seguir, izquierda al volver) y la barra de avance crece desde el valor anterior. Los botones de abajo no se mueven, para poder tocar "Ya lo tengo" seguido sin buscar el botón.
+- Ayudantes nuevos en `web/app.js`: `late(el, cls)` reinicia una animación corta y `nueva(sel)` marca un panel recién abierto.
+- Revisado: el "2" repetido en el plano son dos productos de la misma parada en puntos distintos; queda así.
+- Pruebas 40/40, prueba de usuario sin errores ni peticiones externas en las 4 combinaciones, sitio OK.
+
 ## 2026-12-17 (madrugada): Base de datos y guía de marketing
 - **Base de datos** SQLite / Cloudflare D1: esquema en `db/migraciones/0001_inicial.sql` (catálogo, tiendas, pasillos, secciones, góndolas, corredores, ubicaciones con precio por tienda, listas, y tablas de cuentas para cuando se active el servicio). `scripts/base-datos.mjs` genera `db/semilla.sql`, crea la base local (`db/pincart.sqlite`, fuera de git) y exporta cada tienda al mismo JSON que usa la app. El generador de tiendas regenera la semilla.
 - Prueba nueva `tests/base-datos.test.mjs`: JSON -> base -> JSON idéntico en las dos tiendas, llaves foráneas y semilla al día. Usa `node:sqlite` (incluido en Node 22, sin instalar nada).

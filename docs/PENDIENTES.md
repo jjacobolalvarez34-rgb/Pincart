@@ -37,6 +37,7 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 ## Bloqueadas
 
 ## Hecho
+- [x] Respuesta animada de cada botón: agregar, cantidad, contador, casillas, filas escalonadas, pines que caen y tarjeta de parada que entra del lado al que avanza.
 - [x] Documentación al día: ARCHITECTURE, METODOS, REFERENCIAS y DISENO (proceso, movimiento y colores por tipo).
 - [x] Base de datos SQLite / D1 con semilla y exportación verificada (`scripts/base-datos.mjs`).
 - [x] `docs/MARKETING.md` para el agente de marketing.

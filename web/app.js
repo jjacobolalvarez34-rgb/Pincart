@@ -156,7 +156,7 @@ function MapView(el, top = 0){
   };
 }
 const at = (x, y, z = 1) => `style="transform:translate(${x}px,${y}px) scale(calc(var(--k) * ${z}))"`;
-const pin = (p, cls = '') => `<g class="pin mk ${cls}" data-id="${p.id}" ${at(p.x, p.y, cls === 'sel' ? 1.25 : 1)}><circle r="16" cy="-14" fill="transparent" style="cursor:pointer"/><path d="M0 0c-6-8-10-12.5-10-17.5a10 10 0 0 1 20 0c0 5-4 9.5-10 17.5z"/><circle cy="-17.5" r="4"/></g>`;
+const pin = (p, cls = '', i = 0) => `<g class="pin mk ${cls}" data-id="${p.id}" ${at(p.x, p.y, cls === 'sel' ? 1.25 : 1)}><circle r="16" cy="-14" fill="transparent" style="cursor:pointer"/><g class="cae" style="--i:${Math.min(i, 14)}"><path d="M0 0c-6-8-10-12.5-10-17.5a10 10 0 0 1 20 0c0 5-4 9.5-10 17.5z"/><circle cy="-17.5" r="4"/></g></g>`;
 function heroMap(){
   const pl = plan(D.listas[0].productos, T.entrada);
   $('#heroMap').innerHTML = `<svg class="plano" viewBox="-2 -2 ${T.ancho + 4} ${T.alto + 4}">${mapSVG()}<path class="r-all" id="heroPath" d="${pl.legs.map(toD).join('')}"/></svg>`;
@@ -200,7 +200,7 @@ let AM;
 function renderMapTab(focus){
   const items = list.map(id => P[id]);
   $('#legend').textContent = items.length ? `${items.length === 1 ? '1 producto' : items.length + ' productos'} de su lista` : 'Su lista está vacía';
-  AM.draw(items.filter(p => p.id !== sel).map(p => pin(p, done.has(p.id) ? 'done' : '')).join('') + (sel && P[sel] ? pin(P[sel], 'sel') : ''));
+  AM.draw(items.filter(p => p.id !== sel).map((p, i) => pin(p, done.has(p.id) ? 'done' : '', i)).join('') + (sel && P[sel] ? pin(P[sel], 'sel') : ''));
   const card = $('#pcard');
   if (sel && P[sel]){
     const p = P[sel];
@@ -214,6 +214,7 @@ function renderMapTab(focus){
 let tabNow = 'search';
 function tab(t, opts = {}){
   tabNow = t;
+  nueva({ search: '#pSearch', list: '#pList', map: '#pMap' }[t]);
   for (const [id, pane] of [['search', '#pSearch'], ['list', '#pList'], ['map', '#pMap']]){
     $(pane).hidden = id !== t;
     $('#t' + id[0].toUpperCase() + id.slice(1)).setAttribute('aria-selected', id === t);
@@ -225,13 +226,20 @@ function tab(t, opts = {}){
 const total = () => list.reduce((a, id) => a + P[id].precio * q(id), 0);
 function sync(){
   store.set();
+  document.querySelectorAll('.nueva').forEach(e => e.classList.remove('nueva'));
+  const nAnt = +$('#badge').textContent || 0;
   $('#sum').textContent = money(total());
   $('#cnt').textContent = list.length === 1 ? '1 producto' : list.length + ' productos';
   $('#badge').hidden = !list.length; $('#badge').textContent = list.length;
+  if (list.length !== nAnt) late($('#badge'), 'bump');
   $('#build').disabled = !list.length;
   if (tabNow === 'search') renderSearch(); else if (tabNow === 'list') renderList(); else renderMapTab(false);
 }
-let toastT, undo = null;
+let toastT, undo = null, barW = '0%';
+// Reinicia una animación de una sola vez sobre un elemento recién pintado.
+function late(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); const fin = e => { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', fin); }; el.addEventListener('animationend', fin); }
+// Marca un panel como recién abierto: sus filas entran escalonadas una sola vez.
+function nueva(sel){ const el = $(sel); if (!el) return; el.classList.remove('nueva'); void el.offsetWidth; el.classList.add('nueva'); clearTimeout(nueva.t); nueva.t = setTimeout(() => el.classList.remove('nueva'), 900); }
 function toast(msg, before){
   undo = before; $('#toastMsg').textContent = msg; $('#undo').hidden = !before; $('#toast').classList.add('on');
   clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 4500);
@@ -242,7 +250,7 @@ function onClick(e){
   const d = t.dataset;
   if (d.go) return tab(d.go);
   if (d.show){ sel = d.show; return tab('map', { keepSel: true }); }
-  if (d.chk){ done.has(d.chk) ? done.delete(d.chk) : done.add(d.chk); return sync(); }
+  if (d.chk){ const ya = done.has(d.chk); ya ? done.delete(d.chk) : done.add(d.chk); sync(); if (!ya) late($(`[data-chk="${d.chk}"]`), 'pop'); return; }
   if (d.add){ list.push(d.add); qty[d.add] = 1; }
   else if (d.inc) qty[d.inc] = q(d.inc) + 1;
   else if (d.dec){
@@ -250,6 +258,8 @@ function onClick(e){
     else { const b = snap(); list = list.filter(x => x !== d.dec); delete qty[d.dec]; done.delete(d.dec); if (sel === d.dec) sel = null; toast(`Quitó ${P[d.dec].nombre}`, b); }
   } else return;
   sync();
+  const id = d.add || d.inc || d.dec, c = id && $(`[data-inc="${id}"]`);
+  if (c) d.add ? late(c.parentNode, 'pop') : late(c.parentNode.querySelector('output'), d.inc ? 'sube1' : 'baja1');
 }
 
 /* ---------- Recorrido ---------- */
@@ -319,6 +329,8 @@ function renderCard(){
         ${p.st === 'pend' ? `<button class="nf" data-nf="${i}">No lo encontré</button>` : ''}
       </li>`).join('')}</ul>
       <div class="acts">${s > 0 ? '<button class="btn sec" id="prev">Atrás</button>' : ''}<button class="btn" id="got">${main}</button></div>`;
+    const bi = c.querySelector('.bar i'), w = bi.style.width; bi.style.width = barW; barW = w;
+    requestAnimationFrame(() => requestAnimationFrame(() => { bi.style.width = w; }));
     say(`Siguiente: ${stopName(st)}. ` + pend(st).map(p => `${p.nombre}, tramo ${tramo(p)}, lado ${p.side}`).join('; ') + '.');
   } else {
     const ok = all.filter(p => p.st === 'ok');
@@ -342,7 +354,11 @@ function renderPill(){
   else if (s < n){ const st = R.steps[s]; $('#pillSmall').textContent = `Parada ${s + 1} de ${n}, ${stopName(st)}`; $('#pillName').textContent = pend(st).map(p => `${p.nombre} (${tramo(p)}, ${p.side})`).join(', ') || 'Parada completa'; got.textContent = pend(st).length > 1 ? 'Ya tengo todo' : 'Ya lo tengo'; }
   else { $('#pillSmall').textContent = 'Recorrido terminado'; $('#pillName').textContent = 'Todo listo, diríjase a las cajas'; }
 }
-function go(n){ s = Math.max(-1, Math.min(R.steps.length, n)); R.notice = ''; drawRoute(); renderCard(); moveMap(); zoomIcon(); }
+function go(n){
+  const antes = s; s = Math.max(-1, Math.min(R.steps.length, n)); R.notice = '';
+  drawRoute(); renderCard(); moveMap(); zoomIcon();
+  if (s !== antes){ const c = $('#card'); c.style.setProperty('--dx', s > antes ? '18px' : '-18px'); late(c, 'paso'); }
+}
 function collectAll(){
   if (s < 0 || s >= R.steps.length) return;
   pend(R.steps[s]).forEach(p => { p.st = 'ok'; done.add(p.id); });
@@ -354,6 +370,7 @@ function toggle(i){
   const p = R.steps[s].items[i]; if (p.st === 'skip') return;
   p.st = p.st === 'ok' ? 'pend' : 'ok'; p.st === 'ok' ? done.add(p.id) : done.delete(p.id); store.set();
   drawRoute(); renderCard();
+  if (p.st === 'ok') late($(`#card [data-t="${i}"]`), 'pop');
 }
 function notFound(i){
   const st = R.steps[s], p = st.items[i];
@@ -548,8 +565,8 @@ function init(data){
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('anim')));
 
   $('#go').addEventListener('click', () => { show('app'); tab(list.length ? 'list' : 'search'); });
-  $('#q').addEventListener('input', renderSearch);
-  $('#sugg').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; $('#q').value = b.dataset.q; renderSearch(); });
+  $('#q').addEventListener('input', () => { nueva('#pSearch'); renderSearch(); });
+  $('#sugg').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; $('#q').value = b.dataset.q; nueva('#pSearch'); renderSearch(); });
   $('#saved').addEventListener('click', e => {
     const b = e.target.closest('[data-list]'); if (!b) return;
     const l = D.listas.find(x => x.id === b.dataset.list), before = snap();
