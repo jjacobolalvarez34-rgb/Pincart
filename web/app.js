@@ -2,7 +2,6 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const fmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const money = n => fmt.format(n).replace(/\s/g, ' ');
 const m = n => Math.round(n) + ' m';
@@ -44,9 +43,9 @@ const q = id => qty[id] || 1;
 function spring(from, to, { response = .4, damping = 1, velocity } = {}, onFrame, onDone){
   let x = from.slice(), v = velocity ? velocity.slice() : from.map(() => 0), id, last = performance.now();
   const k = (2 * Math.PI / response) ** 2, c = 4 * Math.PI * damping / response;
-  if (reduce.matches){ onFrame(to.slice()); onDone && onDone(); return () => {}; }
   const tick = now => {
-    const dt = Math.min(.034, (now - last) / 1000) / 4; last = now;
+    // el sello de rAF puede ser anterior a performance.now() del arranque: sin tiempo negativo (con CPU lenta daba viewBox negativos)
+    const dt = Math.max(0, Math.min(.034, (now - last) / 1000)) / 4; last = Math.max(last, now);
     for (let n = 0; n < 4; n++) for (let i = 0; i < x.length; i++){ v[i] += (-k * (x[i] - to[i]) - c * v[i]) * dt; x[i] += v[i] * dt; }
     let rest = true;
     for (let i = 0; i < x.length; i++) if (Math.abs(v[i]) > .02 || Math.abs(x[i] - to[i]) > .02) rest = false;
@@ -84,12 +83,28 @@ function groups(items){
 const ghead = (k, ps) => k[0] === 's' ? `<div class="gh" id="g-${k}"><b>${esc(secOf(k.slice(1)).nombre)}</b><span>Sección</span></div>` : `<div class="gh" id="g-${k}"><span>Pasillo ${k.slice(1)}</span><b>${esc(aisleOf(k.slice(1)).categoria)}</b></div>`;
 
 /* ---------- Mapa ---------- */
+// Color de una góndola: el de lo que vende el pasillo que tiene al lado (se reconoce de lejos, igual que en 3D).
+let tipoPas = null;
+function tipoGondola(g){
+  if (!tipoPas){ tipoPas = new Map(); for (const p of D.productos) if (p.pasillo && !tipoPas.has(p.pasillo)) tipoPas.set(p.pasillo, p.tipo); }
+  const v = g.h > g.w, cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+  let mejor = null, dm = 1e9;
+  for (const a of T.pasillos){
+    const ax = (a.a[0] + a.b[0]) / 2, ay = (a.a[1] + a.b[1]) / 2;
+    const paralelo = v ? Math.abs(a.a[0] - a.b[0]) < .01 : Math.abs(a.a[1] - a.b[1]) < .01;
+    const dentro = v ? ay > g.y && ay < g.y + g.h : ax > g.x && ax < g.x + g.w;
+    const d = v ? Math.abs(ax - cx) : Math.abs(ay - cy);
+    if (paralelo && dentro && d < dm && d < 7){ dm = d; mejor = a; }
+  }
+  return mejor ? tipoPas.get(mejor.numero) : null;
+}
 function mapSVG(){
   const d = T.entrada.puerta;
   let o = `<rect class="floor" x="0" y="0" width="${T.ancho}" height="${T.alto}" rx="1.5"/>`;
   o += `<line class="door" x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}"/>`;
   for (const c of T.secciones) o += `<rect class="sec" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="1" style="fill:${tono(c.tipo)[0]}"/>`;
-  for (const g of T.gondolas) o += `<rect class="gon" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx=".5"/>`;
+  for (const g of T.gondolas){ const t = tipoGondola(g), c = t ? tono(t) : null;
+    o += `<rect class="gon" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx=".5"${c ? ` style="fill:${c[0]};stroke:${c[1]}"` : ''}/>`; }
   for (const a of T.pasillos){
     const L = Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]), ux = (a.b[0] - a.a[0]) / L, uy = (a.b[1] - a.a[1]) / L;
     for (const [px, py, k] of [[a.a[0], a.a[1], -1], [a.b[0], a.b[1], 1]]){
@@ -106,6 +121,9 @@ function mapSVG(){
   o += tag((d.x1 + d.x2) / 2 + (d.y1 === d.y2 ? 0 : d.x1 < T.ancho / 2 ? 5 : -5), (d.y1 + d.y2) / 2 + (d.y1 === d.y2 ? (d.y1 > T.alto / 2 ? -3.5 : 3.5) : 0), 'Entrada');
   return o;
 }
+// Globo con texto de tamaño fijo en pantalla, apuntando a un punto del plano (encima de él)
+const globo = (x, y, t, cls) => { const w = Math.round(t.length * 7.1 + 22);
+  return `<g class="globo mk ${cls}" ${at(x, y)}><g class="gb"><rect x="${-w / 2}" y="-50" width="${w}" height="28" rx="14"/><path d="M-6 -22.5h12l-6 7z"/><text y="-36">${esc(t)}</text></g></g>`; };
 const toD = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('');
 // Los rótulos de sección miden 12 px en pantalla; si su sección se ve más pequeña, se encogen o se ocultan.
 function fitTags(svg, k){
@@ -141,7 +159,8 @@ function MapView(el, top = 0){
       if (instant) return set(t);
       stop = spring(vb, t, { response: .55, damping: 1 }, set);
     },
-    set(t){ stop(); vb = t; }
+    set(t){ stop(); vb = t; },
+    margen(t){ top = t; }
   };
 }
 const at = (x, y, z = 1) => `style="transform:translate(${x}px,${y}px) scale(calc(var(--k) * ${z}))"`;
@@ -253,6 +272,7 @@ function say(t){ $('#say').textContent = t; }
 function moveMap(){
   if (!R) return;
   const n = R.steps.length;
+  RM.margen(follow && s >= 0 ? 112 : 64);   // con el globo "Vaya aquí" encima de la parada hace falta más aire arriba
   if (!follow || s < 0) return RM.move(RM.all());
   RM.move(RM.around(s < n ? [...R.steps[s].path, ...R.steps[s].items.map(p => [p.x, p.y])] : R.final.path));
 }
@@ -266,13 +286,22 @@ function drawRoute(){
   const fin = toD(R.final.path);
   o += s === n ? `<path class="r-now" d="${fin}"/>` : `<path class="r-all" d="${fin}"${started ? '' : ' style="opacity:.75"'}/>`;
   if (started && s < n) o += `<path class="r-now" d="${toD(R.steps[s].path)}"/>`;
+  const ahora = started ? (s < n ? R.steps[s].path : R.final.path) : null;
+  if (ahora && ahora.length > 1) o += `<path class="r-flow" d="${toD(ahora)}"/>`;
   R.steps.forEach((st, i) => st.items.forEach(p => {
     const cls = p.st === 'ok' ? 'done' : p.st === 'skip' ? 'skip' : started && i === s ? 'now' : '';
     if (cls === 'now') o += `<g class="mk" ${at(p.x, p.y)}><circle class="pulse" r="11"/></g>`;
     o += `<g class="stop mk ${cls}" ${at(p.x, p.y)}><circle r="11"/><text y="1">${i + 1}</text></g>`;
   }));
-  if (started){ const a = s < n ? R.steps[s].path[0] : R.final.path[0]; if (a) o += `<g class="mk" ${at(a[0], a[1])}><circle class="you" r="8"/></g>`; }
+  if (started){
+    const a = s < n ? R.steps[s].path[0] : R.final.path[0];
+    if (a) o += `<g class="mk" ${at(a[0], a[1])}><circle class="you" r="8"/></g>` + globo(a[0], a[1], 'Usted está aquí', 'yo');
+    if (s < n){ const st = R.steps[s], xs = st.items.map(p => p.x), ys = st.items.map(p => p.y);
+      o += globo(Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) / 2, Math.min(...ys), 'Vaya aquí · ' + stopName(st), 'va'); }
+    else { const z = T.cajas.zona; o += globo(z.x + z.w / 2, z.y, 'Vaya a las cajas', 'va'); }
+  }
   RM.draw(o);
+  if (G) G.ruta(R, s);
 }
 function renderCard(){
   const c = $('#card'), n = R.steps.length, all = itemsAll();
@@ -357,6 +386,8 @@ function openRoute(){
   show('route');
   RM.set(RM.all());
   go(-1);
+  pintarVista();
+  if (vista3d && hayWebGL) verVista(true);
 }
 /* ---------- Panel: abierto, asomado u oculto ---------- */
 const sideMQ = matchMedia('(orientation: landscape) and (min-width: 600px)');
@@ -419,103 +450,47 @@ function bindSheet(){
   $('#pillGot').addEventListener('click', () => s < 0 ? go(0) : collectAll());
   sideMQ.addEventListener('change', () => { if ($('#route').classList.contains('on')) requestAnimationFrame(() => { layoutSheet(); moveMap(); }); });
 }
-/* ---------- 3D (opcional, three.js) ---------- */
-// Aprendido de Antesala: three.js va dentro del proyecto (sirve sin internet), todo lo creado se libera al cerrar,
-// solo se dibuja cuando algo cambia, se adapta al girar el teléfono y no se rompe si el sistema le quita el WebGL.
-// vendor/three-pincart.min.js trae solo las clases de abajo (ver docs/REFERENCIAS.md para regenerarlo).
-let three = null;   // { dispose } de la vista abierta
-// Equipos o conexiones que piden ahorro: no se ofrece el 3D; el mapa 2D tiene todo.
-function liviano(){
-  const c = navigator.connection;
-  return !!(c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''))) || (navigator.deviceMemory !== undefined && navigator.deviceMemory <= 2);
+/* ---------- Guía en 3D (web/tienda-3d.js sobre three.js) ---------- */
+// Arranca en 3D si el equipo tiene WebGL: "Usted está aquí" -> "Vaya aquí" con la tienda dibujada por dentro.
+// El plano 2D queda a un toque (#b3d) y la elección se recuerda. Mientras carga el 3D se ve el plano.
+let G = null, G3 = null, vista3d = true;   // G: guía abierta; G3: promesa de carga
+try { vista3d = localStorage.getItem('pincart-vista') !== '2d'; } catch(e){}
+const hayWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch(e){ return false; } })();
+function cargarScript(src){
+  return new Promise((ok, no) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
 }
-function load3D(){
-  return window.THREE ? Promise.resolve() : new Promise((ok, no) => {
-    const x = document.createElement('script'); x.src = 'vendor/three-pincart.min.js';
-    x.onload = ok; x.onerror = no; document.head.appendChild(x);
-  });
+function abrir3D(){
+  if (G) return Promise.resolve(G);
+  if (!G3) G3 = (window.THREE ? Promise.resolve() : cargarScript('vendor/three-pincart.min.js'))
+    .then(() => window.PincartTienda3D || cargarScript('tienda-3d.js'))
+    .then(() => {
+      G = PincartTienda3D(THREE, $('#g3d'), T, { tono, productos: D.productos, arriba: 64, alMover: () => { follow = false; zoomIcon(); } });
+      if (!G) throw new Error('sin WebGL');
+      return G;
+    })
+    .catch(e => { G3 = null; vista3d = false; pintarVista(); say('La vista 3D no está disponible en este equipo. Siga con el plano.'); throw e; });
+  return G3;
 }
-function open3D(){
-  $('#v3d').classList.add('on'); $('#hint3d').textContent = 'Cargando la vista 3D…';
-  load3D().then(build3D).catch(() => { $('#hint3d').textContent = 'No se pudo abrir la vista 3D. El mapa sigue disponible.'; });
+function pintarVista(){
+  const b = $('#b3d'), en3d = vista3d && !!G;
+  $('#route').classList.toggle('v3', en3d);
+  if (G) G.activo(en3d && $('#route').classList.contains('on'));
+  b.textContent = vista3d ? 'Plano' : '3D';
+  b.setAttribute('aria-label', vista3d ? 'Ver el plano de la tienda' : 'Ver la tienda en 3D');
+  b.hidden = !hayWebGL;
 }
-function close3D(){ $('#v3d').classList.remove('on'); if (three){ three.dispose(); three = null; } }
-function build3D(){
-  const host = $('#v3d'); if (three){ three.dispose(); three = null; }
-  const TH = THREE, bag = [], keep = o => (bag.push(o), o);
-  let r = null;
-  try { r = new TH.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch(e){}
-  if (!r || !r.getContext()){ $('#hint3d').textContent = 'Este equipo no puede mostrar la vista 3D. El mapa sigue disponible.'; return; }
-  r.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); r.setClearColor(0xEEF4F0);
-  const el = r.domElement; host.prepend(el);
-  const sc = new TH.Scene(), cam = new TH.PerspectiveCamera(42, 1, 1, 1000);
-  sc.add(new TH.HemisphereLight(0xffffff, 0xcfe0d5, .9));
-  const sun = new TH.DirectionalLight(0xffffff, .55); sun.position.set(-40, 120, 60); sc.add(sun);
-  // Una sola caja de 1 × 1 × 1 escalada y un material por color: poca memoria y nada que se quede suelto al cerrar.
-  const unit = keep(new TH.BoxGeometry(1, 1, 1)), mats = new Map();
-  const mat = c => { if (!mats.has(c)) mats.set(c, keep(new TH.MeshLambertMaterial({ color: c }))); return mats.get(c); };
-  const cube = (cx, cy, cz, w, h, d, c) => { const m = new TH.Mesh(unit, mat(c)); m.scale.set(w, h, d); m.position.set(cx, cy, cz); sc.add(m); };
-  const box = (x, z, w, d, h, c) => cube(x + w / 2 - T.ancho / 2, h / 2, z + d / 2 - T.alto / 2, w, h, d, c);
-  box(0, 0, T.ancho, T.alto, .2, 0xffffff);
-  for (const g of T.gondolas) box(g.x, g.y, g.w, g.h, 5, 0xcfe0d6);
-  for (const x of T.secciones) box(x.x, x.y, x.w, x.h, 3, parseInt(tono(x.tipo)[0].slice(1), 16));
-  const z = T.cajas.zona, n = T.cajas.cantidad, hz = z.w >= z.h, CL = hz ? z.w : z.h, cw = Math.min(6, CL / n * .6), gap = n > 1 ? (CL - n * cw) / (n - 1) : 0;
-  for (let i = 0; i < n; i++) hz ? box(z.x + i * (cw + gap), z.y, cw, z.h, 2.4, 0x17201B) : box(z.x, z.y + i * (cw + gap), z.w, cw, 2.4, 0x17201B);
-  const wall = 0xbcd0c4, d = T.entrada.puerta, W = T.ancho, H = T.alto;
-  // Cuatro paredes de 0,6 de grueso; la que tiene la puerta se parte en dos alrededor del hueco
-  const t = .6, hor = d.y1 === d.y2, lo = hor ? Math.min(d.x1, d.x2) : Math.min(d.y1, d.y2), hi = hor ? Math.max(d.x1, d.x2) : Math.max(d.y1, d.y2);
-  const paredes = [['arriba', 0, 0, W, t], ['abajo', 0, H - t, W, t], ['izq', 0, 0, t, H], ['der', W - t, 0, t, H]];
-  const lado = hor ? (d.y1 <= t ? 'arriba' : 'abajo') : (d.x1 <= t ? 'izq' : 'der');
-  for (const [k, x, y, w, h] of paredes){
-    if (k !== lado){ box(x, y, w, h, 6, wall); continue; }
-    if (hor){ box(0, y, lo, h, 6, wall); box(hi, y, W - hi, h, 6, wall); } else { box(x, 0, w, lo, 6, wall); box(x, hi, w, H - hi, 6, wall); }
-  }
-  if (R){
-    const path = new TH.CurvePath(), from = Math.max(0, s);
-    const pts = [...R.steps.slice(from).flatMap(x => x.path), ...R.final.path].map(p => new TH.Vector3(p[0] - T.ancho / 2, .9, p[1] - T.alto / 2));
-    for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceTo(pts[i + 1]) > .01) path.add(new TH.LineCurve3(pts[i], pts[i + 1]));
-    if (path.curves.length) sc.add(new TH.Mesh(keep(new TH.TubeGeometry(path, path.curves.length * 6, .7, 8, false)), mat(0x0E6B43)));
-    R.steps.forEach((st, i) => { if (i < s) return; st.items.forEach(p => { if (p.st !== 'pend') return; const now = i === from, k = now ? 3.4 : 2.2; cube(p.x - T.ancho / 2, now ? 7 : 6, p.y - T.alto / 2, k, k, k, now ? 0x9BE22D : 0xffffff); }); });
-  }
-
-  // Cámara en órbita. Se dibuja solo cuando algo cambia (como mucho una vez por cuadro).
-  const escala = Math.max(T.ancho, T.alto) / 140;
-  let th = -.5, ph = .85, rad = 0, pend = 0, vivo = true;
-  const draw = () => { if (pend || !vivo) return; pend = requestAnimationFrame(() => {
-    pend = 0; cam.position.set(rad * Math.sin(ph) * Math.sin(th), rad * Math.cos(ph), rad * Math.sin(ph) * Math.cos(th)); cam.lookAt(0, 0, 0); r.render(sc, cam);
-  }); };
-  const zoom = f => { rad = Math.max(80 * escala, Math.min(360 * escala, rad * f)); draw(); };
-  const size = () => {
-    const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
-    r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
-    if (!rad) rad = Math.min(330, 170 / Math.min(1, W / H) ** .75) * escala;
-    draw();
-  };
-  const ro = new ResizeObserver(size); ro.observe(host); size();
-
-  // Gestos: un dedo (o el mouse) gira; dos dedos o la rueda acercan y alejan.
-  const fingers = new Map(); let pinch = 0;
-  const gap2 = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-  el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); pinch = fingers.size === 2 ? gap2() : 0; });
-  el.addEventListener('pointermove', e => {
-    const p = fingers.get(e.pointerId); if (!p) return;
-    if (fingers.size === 1){ th -= (e.clientX - p[0]) * .008; ph = Math.max(.25, Math.min(1.35, ph - (e.clientY - p[1]) * .006)); }
-    fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (fingers.size === 2){ const d = gap2(); if (pinch && d) zoom(pinch / d); pinch = d; }
-    draw();
-  });
-  const up = e => { fingers.delete(e.pointerId); pinch = fingers.size === 2 ? gap2() : 0; };
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('wheel', e => { e.preventDefault(); zoom(1 + Math.max(-.3, Math.min(.3, e.deltaY * .0012))); }, { passive: false });
-
-  // Si el sistema le quita el WebGL a la página (pasa en celulares con poca memoria), se espera a que lo devuelva.
-  el.addEventListener('webglcontextlost', e => { e.preventDefault(); if (vivo) $('#hint3d').textContent = 'El equipo pausó la vista 3D. Se recupera en un momento.'; });
-  el.addEventListener('webglcontextrestored', () => { $('#hint3d').textContent = 'Arrastre para girar. Use dos dedos para acercar.'; draw(); });
-
-  $('#hint3d').textContent = 'Arrastre para girar. Use dos dedos para acercar.';
-  three = { dispose(){ vivo = false; ro.disconnect(); cancelAnimationFrame(pend); bag.forEach(o => o.dispose()); r.dispose(); r.forceContextLoss(); el.remove(); } };
+function verVista(en3d){
+  vista3d = en3d && hayWebGL;
+  try { localStorage.setItem('pincart-vista', vista3d ? '3d' : '2d'); } catch(e){}
+  pintarVista();
+  if (!vista3d) { moveMap(); return; }
+  abrir3D().then(g => { if (!R) return; g.ruta(R, s); g.seguir(follow); pintarVista(); pista3D(); }).catch(() => {});
 }
-
+let pistaVista = false;
+function pista3D(){   // una sola vez por visita: cómo se mueve la cámara
+  if (pistaVista) return; pistaVista = true;
+  const h = $('#hint3d'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3600);
+}
 /* ---------- Inicio ---------- */
 function init(data){
   D = data; T = D.tienda; for (const p of D.productos) P[p.id] = p;
@@ -552,11 +527,10 @@ function init(data){
   $('#tMap').addEventListener('click', () => tab('map'));
   $('#undo').addEventListener('click', () => { if (undo){ ({ list, qty, done } = undo); undo = null; sync(); } $('#toast').classList.remove('on'); });
   $('#build').addEventListener('click', openRoute);
-  $('#back').addEventListener('click', () => { show('app'); tab('list'); sync(); });
-  $('#zoom').addEventListener('click', () => { follow = !follow; zoomIcon(); moveMap(); });
-  $('#b3d').addEventListener('click', open3D);
-  $('#close3d').addEventListener('click', close3D);
-  if (liviano()) $('#b3d').style.display = 'none';   // ahorro de datos o equipo con poca memoria: solo el mapa 2D
+  $('#back').addEventListener('click', () => { show('app'); tab('list'); sync(); if (G) G.activo(false); });
+  $('#zoom').addEventListener('click', () => { follow = !follow; zoomIcon(); moveMap(); if (G) G.seguir(follow); });
+  $('#b3d').addEventListener('click', () => verVista(!vista3d));
+  pintarVista();
   $('#card').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.t != null) return toggle(+b.dataset.t);

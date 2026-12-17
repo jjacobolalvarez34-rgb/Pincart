@@ -9,7 +9,7 @@ const web = f => new URL(`../web/${f}`, import.meta.url);
 const leer = f => readFileSync(web(f), 'utf8');
 
 test('index.html y app.js no cargan nada de internet (fuentes, scripts, estilos)', () => {
-  for (const f of ['index.html', 'app.js']) {
+  for (const f of ['index.html', 'app.js', 'motor-ruta.js', 'tienda-3d.js']) {
     const sinComentarios = leer(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     const externas = [...sinComentarios.matchAll(/(?:src|href)\s*=\s*["'`](https?:)?\/\/[^"'`]+|url\(\s*["']?(https?:)?\/\/[^)]+\)|\.src\s*=\s*["'`]https?:\/\/[^"'`]+/g)].map(m => m[0]);
     assert.deepEqual(externas, [], `${f} carga recursos de internet`);
@@ -21,12 +21,13 @@ test('la fuente y three.js están dentro del proyecto, con su licencia', () => {
     assert.ok(existsSync(web(f)), `falta web/${f}`);
 });
 
-test('vendor/three-pincart.min.js trae todas las clases que usa app.js', () => {
+test('vendor/three-pincart.min.js trae todas las clases que usan app.js y tienda-3d.js', () => {
   const ctx = { self: {}, window: {} };
   vm.createContext(ctx);
   vm.runInContext(leer('vendor/three-pincart.min.js') + ';this.T = THREE;', ctx);
-  const usadas = [...new Set([...leer('app.js').matchAll(/\bTH\.([A-Z]\w+)/g)].map(m => m[1]))];
-  assert.ok(usadas.length > 5, 'no se encontraron usos de TH. en app.js');
-  const faltan = usadas.filter(k => typeof ctx.T[k] !== 'function');
+  const fuente = ['app.js', 'tienda-3d.js'].map(leer).join('\n');
+  const usadas = [...new Set([...fuente.matchAll(/\bTH\.([A-Z]\w+)/g)].map(m => m[1]))];
+  assert.ok(usadas.length > 5, 'no se encontraron usos de TH.');
+  const faltan = usadas.filter(k => ctx.T[k] === undefined);
   assert.deepEqual(faltan, [], 'agregue estas clases a la entrada del paquete (ver docs/REFERENCIAS.md)');
 });

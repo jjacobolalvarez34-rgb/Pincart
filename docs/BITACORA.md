@@ -2,6 +2,20 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Guía en 3D "Usted está aquí -> Vaya aquí"
+- Pedido de Jacobo: el plano 2D confunde; quiere ver en 3D dónde está, qué tiene cerca y cómo se ve a donde va. Nuevo `web/tienda-3d.js`, compartido con la futura landing: góndolas armadas (zócalo, panel, parales cada 1,25 m, 5 repisas con cenefa, copete del color de lo que vende el pasillo y productos variados), letreros colgantes con número y categoría, secciones con mostrador o nevera, cajas, persona con su "Usted está aquí", haces de luz en los productos y "Vaya aquí · ...".
+- Cámara: al llegar a una parada sale detrás de la persona a 2,8 m de altura y recorre el camino hasta el producto; después queda detrás de ella mostrando a la vez dónde está y a dónde va. Tocar la vista la deja libre; "Seguir mi paso" repite el recorrido.
+- La guía arranca en 3D si hay WebGL; el botón "Plano" pasa al 2D y se recuerda. Se quitaron el visor 3D aparte, `liviano()` y toda dependencia de `prefers-reduced-motion` (decisión de Jacobo: animaciones siempre).
+- 2D mejorado: góndolas con el color de su pasillo, globos "Usted está aquí" y "Vaya aquí", puntos que corren por el tramo actual, la parada actual aparece con un pequeño salto.
+- three.js reempaquetado con las piezas nuevas; la entrada queda en `scripts/three/entrada.mjs` y se regenera con `scripts/empaquetar-three.ps1`.
+- **Contratiempos:** (1) Python en Windows guardó archivos con CRLF y rompió una prueba; se volvieron a LF y en adelante se edita con node. (2) Con CPU lenta el resorte del mapa recibía tiempo negativo (el sello de rAF puede ser anterior al arranque) y daba viewBox negativos; se corrigió. (3) En el Chromium de prueba (WebGL por software y CPU 4x más lenta) la cámara llega tarde a su sitio; en un celular real no pasa, igual se suavizó con el tiempo real.
+- Pruebas 34/34. Prueba de usuario en las dos tiendas y los dos equipos: 0 errores, 0 recursos externos, 3D abre y alterna con el plano.
+
+## 2026-12-16 (noche): Varias tiendas y dos demos
+- Catálogo único (`datos/catalogo.json`, 194 productos en 38 categorías) y planos compactos por tienda (`datos/tiendas/`); `scripts/generar-tiendas.mjs` arma `web/tiendas/*.json` con corredores, posiciones y listas. Se borró `web/data.json`.
+- Dos demos ficticias de estructura distinta: Supermercado La Floresta (Medellín, 3.500 m², 8 pasillos) e Hipermercado Gran Plaza (Bogotá, 13.000 m², 27 pasillos en tres bloques, islas, 14 cajas). Se elige con `?tienda=` o desde la bienvenida.
+- Motor de ruta separado en `web/motor-ruta.js` (lo usan la app, las pruebas y la landing). Ruta del "Mercado del mes" en el hiper: 514 m frente a 1.007 m en el orden de la lista.
+
 ## 2026-12-16 (noche): Herramientas, modo nocturno, sin internet y primera pasada de diseño
 - **Fuera del proyecto:** PowerShell 7.7.1 portable en `D:\Herramientas\PowerShell-7` (hash verificado contra el oficial) y agregado al PATH del usuario. Playwright en `D:\dev-cache\playwright-runner` y Chromium en `D:\dev-cache\playwright`. Antesala solo se leyó (sin cambios).
 - Scripts validados en Windows: prevuelo 0 fallas. `comun.ps1` busca el keystore también en `D:\Repositorios` (el proyecto no está en `D:\repos`) y ya no usa "el único keystore que encuentre" (podría ser de otro proyecto).

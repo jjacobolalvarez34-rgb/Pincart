@@ -67,15 +67,16 @@ for (const tiendaId of listaTiendas) for (const eq0 of equipos) {
   await page.locator('#q').fill(''); await page.locator('#q').dispatchEvent('input');
   await toca('#saved [data-list]'); await toma('5-mi-lista');
   await toca('#tMap'); await toma('6-mapa');
-  await toca('#build'); await toma('7-ruta-resumen');
-  await toca('#card .btn'); await toma('8-parada-1');
-  await toca('#b3d');
-  await page.waitForFunction(() => document.querySelector('#v3d canvas') || /No se pudo|no puede/.test(document.querySelector('#hint3d').textContent), null, { timeout: 30000 }).catch(() => {});
-  await page.waitForTimeout(1500);
-  r.tresD = await page.evaluate(() => ({ canvas: !!document.querySelector('#v3d canvas'), aviso: document.querySelector('#hint3d').textContent }));
-  await toma('9-vista-3d');
-  await toca('#close3d');
-  r.tresDTrasCerrar = await page.evaluate(() => ({ canvas: !!document.querySelector('#v3d canvas'), abierta: document.querySelector('#v3d').classList.contains('on') }));
+  await toca('#build');
+  // La guía arranca en 3D si hay WebGL: se espera el lienzo (o el aviso de que no se pudo)
+  await page.waitForFunction(() => document.querySelector('#route.v3 #g3d canvas') || !document.querySelector('#route').classList.contains('v3') && /disponible/.test(document.querySelector('#say').textContent), null, { timeout: 30000 }).catch(() => {});
+  r.tresD = await page.evaluate(() => ({ canvas: !!document.querySelector('#g3d canvas'), en3d: document.querySelector('#route').classList.contains('v3'), aviso: document.querySelector('#say').textContent }));
+  await page.waitForTimeout(1500); await toma('7-ruta-resumen-3d');
+  await toca('#card .btn'); await page.waitForTimeout(1600); await toma('8a-recorrido-3d'); await page.waitForTimeout(6500); await toma('8b-parada-1-3d');
+  await toca('#got'); await page.waitForTimeout(8000); await toma('9-parada-2-3d');
+  await toca('#b3d'); await toma('10-parada-2-plano');
+  await toca('#b3d'); await page.waitForTimeout(800); await toma('11-de-vuelta-3d');
+  r.tresDTrasCerrar = await page.evaluate(() => ({ canvas: !!document.querySelector('#g3d canvas'), en3d: document.querySelector('#route').classList.contains('v3') }));
   await ctx.close();
 }
 await browser.close();
@@ -84,6 +85,6 @@ for (const [eq, r] of Object.entries(reporte)) {
   console.log(`\n== ${eq}: carga ${r.cargaMs} ms (primer pintado ${r.metricas.primerPintado} ms) · ${(r.bytes / 1024).toFixed(0)} KB · ${r.toques} toques · errores ${r.errores.length} · externas ${r.externas.length}`);
   if (r.errores.length) console.log('  errores:', r.errores.slice(0, 5));
   if (r.externas.length) console.log('  externas:', [...new Set(r.externas)].slice(0, 5));
-  console.log('  3D:', JSON.stringify(r.tresD), '· al cerrar:', JSON.stringify(r.tresDTrasCerrar));
+  console.log('  3D:', JSON.stringify(r.tresD), '· tras alternar:', JSON.stringify(r.tresDTrasCerrar));
   for (const [p, m] of Object.entries(r.pantallas)) console.log(`  ${p}: botones<44 ${m.botonesChicos.length} · letra<12 ${m.letraChica.length}`);
 }
