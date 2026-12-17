@@ -61,6 +61,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .logo{width:30px;height:30px;flex:none}
 .store{display:inline-flex;align-items:center;gap:6px;margin-top:var(--s6);padding:6px 10px;border-radius:999px;background:var(--gl);color:var(--g);font-size:13px;font-weight:600;align-self:flex-start}
 .store i{width:7px;height:7px;border-radius:50%;background:var(--g)}
+.store.off{background:var(--band);color:var(--mut)}.store.off i{background:#9AA6A0}
+.sinred{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:7px var(--s4);background:var(--band);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut);animation:entra .3s cubic-bezier(.2,.8,.2,1)}
+.sinred[hidden]{display:none}.sinred svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #welcome h1{font-size:32px;margin:var(--s3) 0 var(--s2);max-width:14ch}
 #welcome>p{margin:0;color:var(--mut);max-width:34ch}
 .hero{flex:1;display:grid;place-items:center;min-height:180px;margin:var(--s4) 0}
@@ -105,7 +108,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 </style>
 <section id="welcome" class="view">
   <div class="wtop"><div class="brand" id="brandW"></div><button class="link" id="bCuenta">Ingresar</button></div>
-  <span class="store"><i></i>Modo tienda activo</span>
+  <span class="store"><i></i><span id="wModo">Modo tienda activo</span></span>
   <h1>Haga su mercado sin dar vueltas</h1>
   <p>Busque sus productos en <b id="wStore"></b>, vea en qué pasillo están y siga la ruta más corta hasta las cajas.</p>
   <div class="hero" id="heroMap" aria-hidden="true"></div>
@@ -277,6 +280,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 </style>
 <section id="app" class="view">
   <header class="tbar"><div class="brand" id="brandA"></div><span class="store"><i></i><span id="tStore"></span></span></header>
+  <p id="sinRed" class="sinred" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.5-1.8M1.4 9a15 15 0 0 1 4.5-2.9M22.6 9A15 15 0 0 0 10.7 5M12 20h.01"/></svg><span></span></p>
 
   <div class="pane" id="pSearch">
     <div class="searchbar"><label class="search"><span class="sr">Buscar producto</span><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar" autocomplete="off" enterkeyhint="search"></label></div>
@@ -417,6 +421,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 <script src="cuenta.js"></script>
 <script src="colores.js"></script>
 <script src="iconos.js"></script>
+<script src="datos.js"></script>
 <script src="motor-ruta.js"></script>
 <script src="app.js"></script>
 </body>

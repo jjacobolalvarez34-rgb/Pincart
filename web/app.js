@@ -613,9 +613,18 @@ function elegirTienda(lista){
   let ultima = null; try { ultima = localStorage.getItem('pincart-tienda'); } catch(e){}
   return lista.find(t => t.id === pedida) || lista.find(t => t.id === ultima) || lista[0];
 }
-fetch('tiendas/index.json').then(r => r.json()).then(ix => {
+// Datos: lo guardado en el teléfono primero; la red solo actualiza (web/datos.js).
+const DATOS = PincartDatos.crear();
+function avisoRed(e){
+  const f = e.fecha ? new Date(e.fecha) : null, dd = f ? String(f.getDate()).padStart(2, '0') + '/' + String(f.getMonth() + 1).padStart(2, '0') : '';
+  const txt = dd ? 'Sin conexión · usando datos guardados del ' + dd : 'Sin conexión · usando los datos guardados';
+  const b = $('#sinRed'); if (b){ b.querySelector('span').textContent = txt; b.hidden = !e.sinRed; }
+  const w = $('#wModo'); if (w){ w.textContent = e.sinRed ? txt : 'Modo tienda activo'; w.parentNode.classList.toggle('off', e.sinRed); }
+}
+DATOS.alCambiar(avisoRed);
+DATOS.indice('tiendas/index.json').then(ix => {
   TIENDAS = ix.tiendas; const t = elegirTienda(TIENDAS);
   try { localStorage.setItem('pincart-tienda', t.id); } catch(e){}
-  return fetch(t.archivo).then(r => r.json());
-}).then(init).catch(() => { const b = $('#boot'); b.classList.remove('sr'); b.style.cssText = 'padding:24px;color:#B42318'; b.textContent = 'No se pudo cargar la tienda. Recargue la página.'; });
+  return DATOS.tienda(t.archivo, t.id);
+}).then(d => { init(d); avisoRed(DATOS.estado()); }).catch(() => { const b = $('#boot'); b.classList.remove('sr'); b.style.cssText = 'padding:24px;color:#B42318'; b.textContent = navigator.onLine === false ? 'Sin conexión. Conéctese una vez para guardar la tienda en su teléfono.' : 'No se pudo cargar la tienda. Recargue la página.'; });
 }

@@ -100,6 +100,21 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | `abrirCuenta()`, `cerrarCuenta()`, `bindCuenta()` | Pantalla `#cuenta`: Google, Apple o correo con código; nunca obligatoria |
 | evento `pincart:atras` | Lo dispara web/nativo.js con el botón Atrás de Android; app.js retrocede o deja salir |
 
+## Datos sin internet (web/datos.js)
+
+| Nombre | Qué hace |
+| --- | --- |
+| `PincartDatos.crear({traer, almacen, plazo, enLinea})` | Crea la capa. Sin argumentos usa `fetch` e IndexedDB (base `pincart`, almacén `datos`, clave = URL) |
+| `.indice(url)`, `.tienda(url, id)` | Copia guardada primero; la red tiene `plazo` (0,8 s) y si no llega termina en segundo plano. Solo guarda lo válido y no más viejo |
+| `.estado()`, `.alCambiar(f)` | `{sinRed, fecha}` de la copia en uso; `avisoRed(e)` en app.js pinta `#sinRed` y `#wModo` |
+
+## Animación de respuesta
+
+| Nombre | Qué hace |
+| --- | --- |
+| `late(el, cls)` | Reinicia una animación corta sobre un elemento recién pintado (`pop`, `bump`, `sube1`, `baja1`, `paso`) |
+| `nueva(sel)` | Marca un panel recién abierto para que sus filas y pines entren escalonados una sola vez; `sync()` la quita |
+
 ## Arranque
 
-`elegirTienda(lista)` decide la tienda (`?tienda=`, la última usada o la primera); `init(data)` carga sus datos, crea el motor de ruta, restaura el estado, crea los dos `MapView` (`AM` para la pestaña Mapa y `RM` para el recorrido) y conecta todos los eventos. En la web publicada registra `sw.js`.
+Los datos llegan por `DATOS.indice()` y `DATOS.tienda()` (web/datos.js). `elegirTienda(lista)` decide la tienda (`?tienda=`, la última usada o la primera); `init(data)` carga sus datos, crea el motor de ruta, restaura el estado, crea los dos `MapView` (`AM` para la pestaña Mapa y `RM` para el recorrido) y conecta todos los eventos. En la web publicada registra `sw.js`.

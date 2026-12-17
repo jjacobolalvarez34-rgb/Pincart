@@ -49,13 +49,18 @@ for (const eq of [{ n: 'celular', vp: { width: 390, height: 844 }, m: true }, { 
   await page.reload({ waitUntil: 'load' }).catch(e => r.errores.push('recarga: ' + e.message));
   r.abre = await page.waitForSelector('#go', { state: 'visible', timeout: 15000 }).then(() => true).catch(() => false);
   if (r.abre) {
-    await page.tap('#go'); await page.tap('#saved [data-list]'); await page.tap('#build');
+    r.avisoBienvenida = await page.textContent('#wModo');
+    await page.screenshot({ path: `${out}app-sin-internet-bienvenida.png` });
+    await page.tap('#go');
+    r.aviso = await page.isVisible('#sinRed') && await page.textContent('#sinRed');
+    await page.screenshot({ path: `${out}app-sin-internet-lista.png` }); await page.tap('#saved [data-list]'); await page.tap('#build');
     r.ruta = await page.waitForSelector('#route.on', { timeout: 15000 }).then(() => true).catch(() => false);
     r.tresD = await page.waitForSelector('#g3d canvas', { timeout: 30000 }).then(() => true).catch(() => false);
     await page.waitForTimeout(2000);
     await page.screenshot({ path: `${out}app-sin-internet.png` });
   }
   if (!r.controlada) falla('sin internet: el trabajador de servicio no tomó control');
+  if (r.abre && !/^Sin conexión/.test(r.aviso || '')) falla('sin internet: no aparece el aviso discreto');
   if (!r.abre || !r.ruta || !r.tresD) falla(`sin internet: abre ${r.abre}, ruta ${r.ruta}, 3D ${r.tresD}`);
   await ctx.close();
 }

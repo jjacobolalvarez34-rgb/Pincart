@@ -26,6 +26,7 @@ pincart/
 │  ├─ tienda-3d.js        Tienda en 3D y guía "Usted está aquí -> Vaya aquí" (three.js)
 │  ├─ colores.js, iconos.js  Colores por tipo de producto e íconos Lucide (compartidos con la landing)
 │  ├─ cuenta.js           Interfaz de cuentas (sin servidor todavía)
+│  ├─ datos.js            Datos sin internet: copia en IndexedDB y red en segundo plano
 │  ├─ nativo.js           Puente con Capacitor: barra de estado y botón Atrás
 │  ├─ sw.js, manifest.webmanifest, icono*  PWA: abre sin internet
 │  ├─ tiendas/            GENERADO por scripts/generar-tiendas.mjs: index.json y una tienda por archivo

@@ -25,8 +25,6 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] Revisar cada mañana la rama `nocturno/...` si el modo nocturno corrió, y unirla a main si está bien.
 
 ## Próximo
-- [ ] Capa sin internet `web/datos.js`: copia guardada por tienda en IndexedDB, actualización en segundo plano solo si `version` es mayor y pasa la validación. Pruebas con `fetch` simulado.
-- [ ] Indicador discreto: "Sin conexión · usando datos guardados del DD/MM". Nunca bloquea el uso.
 - [ ] Primer build Android (cuando esté el JDK 21): `pwsh -File scripts/build.ps1 -Modo debug` y anotar la ruta del APK.
 - [ ] Escanear el QR de los letreros de pasillo (evaluar `@capacitor/barcode-scanner`). Al escanear, "Usted está aquí" pasa a ese letrero.
 - [ ] Accesibilidad: el recorrido se puede seguir solo con lector de pantalla (cada parada se lee como texto), foco visible, contraste AA.
@@ -37,6 +35,7 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 ## Bloqueadas
 
 ## Hecho
+- [x] Datos sin internet (`web/datos.js`, IndexedDB) con aviso discreto "Sin conexión · usando datos guardados del DD/MM".
 - [x] Respuesta animada de cada botón: agregar, cantidad, contador, casillas, filas escalonadas, pines que caen y tarjeta de parada que entra del lado al que avanza.
 - [x] Documentación al día: ARCHITECTURE, METODOS, REFERENCIAS y DISENO (proceso, movimiento y colores por tipo).
 - [x] Base de datos SQLite / D1 con semilla y exportación verificada (`scripts/base-datos.mjs`).

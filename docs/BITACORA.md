@@ -2,6 +2,12 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Datos sin internet y aviso discreto
+- `web/datos.js` (PincartDatos): cada archivo de datos se guarda en IndexedDB la primera vez. Con copia guardada, la red tiene 0,8 s; si no alcanza se usa la copia y la red termina en segundo plano para la próxima apertura. Solo se reemplaza con datos válidos (versión numérica, la tienda pedida, productos con id, nombre y posición) y que no sean una versión más vieja.
+- Decisión: la fecha del aviso es cuándo llegó esa copia al teléfono, no la hora de la última consulta, para que "datos guardados del 17/12" diga la verdad.
+- Aviso: franja fina bajo la barra superior "Sin conexión · usando datos guardados del DD/MM" con ícono, y el distintivo de la bienvenida cambia a gris con el mismo texto. Se enciende y apaga solo con los eventos online/offline. Sin red y sin copia: "Conéctese una vez para guardar la tienda en su teléfono."
+- Pruebas: `tests/datos-sin-red.test.mjs` (8 casos con fetch simulado y almacén en memoria: plazo, copia, versión vieja, descargas dañadas, actualización tardía). `prueba-sitio.mjs` ahora exige el aviso al abrir sin red. Todo en verde.
+
 ## 2026-12-17 (madrugada): Ritmo y respuesta de cada botón
 - Cada acción responde sobre lo que cambió, una sola vez: agregar convierte el botón en el control de cantidad con un rebote; más y menos mueven el número hacia arriba o hacia abajo; el contador de la pestaña Mi lista late cuando cambia; marcar un producto hace un pulso en la casilla.
 - Al abrir una pestaña o buscar, las filas entran escalonadas (30 ms entre filas, tope 180 ms) y en el mapa los pines caen uno tras otro. Al agregar o quitar no se repite: `sync()` quita la marca `.nueva`.
