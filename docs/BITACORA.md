@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Horizontal, "Vaya aquí" a la vista, iPhone y accesibilidad
+- Prueba de usuario en horizontal: `HORIZONTAL=1 node scripts/prueba-usuario.mjs <nombre>` acuesta los dos teléfonos. Sin errores. Arreglado: el distintivo de la bienvenida se estiraba a todo el ancho; en Buscar los resultados quedaban con ~80 px de alto (al escribir, las sugerencias ceden su lugar y la barra superior es más baja); la franja "Sin conexión" tiene su fila en la cuadrícula horizontal.
+- Hallazgo importante: al terminar el vuelo de la cámara, el letrero "Vaya aquí" quedaba por encima del cuadro, en vertical y en horizontal (se veían los haces pero no el letrero). Ahora el letrero va a 4,5 sobre la góndola (antes 7) y el vuelo termina mirando la parte alta de la góndola, así quedan juntos a la vista.
+- Hallazgo 2: la vista de seguimiento (después del vuelo) calculaba la distancia como si no hubiera perspectiva; con la cámara inclinada la persona se salía por abajo y el destino quedaba bajo los botones. Ahora `objetivo()` proyecta de verdad la persona y el letrero con una cámara de prueba, busca la distancia mínima en que ambos caben libres de los botones y del panel, y prueba cinco puntos de mira a lo largo del tramo. Se recalcula al cambiar el tamaño del lienzo.
+- Contratiempo: al bajar el letrero, un comentario mío dejó comentado `sc.add(letreroDestino)` y el letrero desapareció. Se vio en las capturas por segundo (`D:/dev-cache/tmp/diag/vaya2.mjs`) y se corrigió antes del commit.
+- `docs/IOS.md`: pasos en el Mac, permisos de `Info.plist` en español y reglas de la App Store: con Google hay que ofrecer Apple, y si hay cuentas, borrarla desde la app.
+- Accesibilidad: contraste AA verificado en todos los pares de texto (el más bajo 5,07:1). El mapa y el 3D se leen como el paso actual ("Usted está aquí. Vaya a Lácteos y huevos, a 43 m"), y la barra de avance es un `progressbar`.
+
 ## 2026-12-17 (madrugada): Datos sin internet y aviso discreto
 - `web/datos.js` (PincartDatos): cada archivo de datos se guarda en IndexedDB la primera vez. Con copia guardada, la red tiene 0,8 s; si no alcanza se usa la copia y la red termina en segundo plano para la próxima apertura. Solo se reemplaza con datos válidos (versión numérica, la tienda pedida, productos con id, nombre y posición) y que no sean una versión más vieja.
 - Decisión: la fecha del aviso es cuándo llegó esa copia al teléfono, no la hora de la última consulta, para que "datos guardados del 17/12" diga la verdad.

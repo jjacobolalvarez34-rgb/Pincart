@@ -88,6 +88,7 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | `PincartTienda3D(THREE, host, T, opts)` | Construye la tienda. `opts`: `tono`, `productos`, `alMover` (la persona movió la cámara), `arriba` (px tapados arriba), `rueda` (zoom con rueda, por defecto sí) |
 | `G.ruta(R, s)` | Dibuja la ruta, la persona, los haces de luz y "Vaya aquí"; si cambió la parada, la cámara recorre el camino |
 | `G.seguir(v)`, `G.vista()` | Cámara detrás de la persona (repite el recorrido) o vista de toda la tienda |
+| `objetivo()` (interna) | Encuadre de seguimiento: proyecta la persona y el letrero "Vaya aquí" con la cámara `prueba` y busca la distancia mínima en que caben libres de botones y panel |
 | `G.activo(v)` | Pausa o reanuda el dibujo |
 | `G.estado()` | Para pruebas: si hay recorrido, posición de la cámara y destino |
 | `G.destruir()` | Libera geometrías, texturas y el contexto WebGL |

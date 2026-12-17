@@ -28,7 +28,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   const P = (x, y, h = 0) => new TH.Vector3(x - cx, h, y - cz);   // plano (x, y) -> mundo (x, altura, z)
   const sc = new TH.Scene();
   sc.fog = new TH.Fog(FONDO, grande * .9, grande * 2.6);
-  const cam = new TH.PerspectiveCamera(40, 1, .5, grande * 6);
+  const cam = new TH.PerspectiveCamera(40, 1, .5, grande * 6), prueba = new TH.PerspectiveCamera();   // prueba: para medir encuadres
   sc.add(new TH.HemisphereLight(0xffffff, 0xd9e2dc, 1.15));
   const sol = new TH.DirectionalLight(0xffffff, 1.1); sol.position.set(-grande * .4, grande, grande * .55); sc.add(sol);
   sc.add(new TH.AmbientLight(0xffffff, .25));
@@ -320,7 +320,8 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       }
       const [x, y] = centroPaso(st), quien = st.key[0] === 's' ? (T.secciones.find(z => z.id === st.key.slice(1)) || {}).nombre : 'Pasillo ' + st.key.slice(1);
       letreroDestino = letrero('Vaya aquí · ' + quien, 0, { fondo: '#0E6B43', px: 60 }, false, 28);
-      letreroDestino.position.copy(P(x, y, ALTO_G + 7)); sc.add(letreroDestino);
+      // bajo: al llegar, el recorrido lo deja a la vista
+      letreroDestino.position.copy(P(x, y, ALTO_G + 4.5)); sc.add(letreroDestino);
     } else if (s === n) {
       const z = T.cajas.zona;
       letreroDestino = letrero('Vaya a las cajas', 0, { fondo: '#0E6B43', px: 60 }, false, 28);
@@ -368,12 +369,28 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     const largo = dir.length(); dir.normalize();
     if (!(largo > .5)) dir.set(0, 0, -1);
     const lado = new TH.Vector3(-dir.z, 0, dir.x);
-    // Distancia para que el tramo quepa en ~70 % del alto (y del ancho) visible, con la cámara a ~58° de altura
-    const el2 = Math.max(.35, Math.min(1.35, .8 + inclina)), t = Math.tan(cam.fov * Math.PI / 360);
-    const alto = largo * Math.sin(el2) + 22, ancho = 30;
-    const dist = Math.max(36, alto / (2 * t * .72), ancho / (2 * t * cam.aspect * .8)) * zoomU;
-    quiereMira.copy(a).lerp(b, .52);
+    // Encuadre con perspectiva real: la persona ("Usted está aquí") abajo y el letrero "Vaya aquí" arriba tienen
+    // que verse a la vez, libres de los botones de arriba y del panel de abajo. Se prueban varios puntos de mira
+    // a lo largo del tramo y se queda el que deja la cámara más cerca.
+    const el2 = Math.max(.35, Math.min(1.35, .8 + inclina));
     const atras = dir.clone().multiplyScalar(-Math.cos(giro)).add(lado.clone().multiplyScalar(Math.sin(giro)));
+    const h = host.clientHeight || 600, arriba = opts.arriba || 0;
+    const tope = 1 - 2 * (arriba + 26) / h, piso = -1 + 2 * 48 / h;
+    const pa = a.clone().setY(1.2), pb = b.clone().setY(ALTO_G + 4.5), q = new TH.Vector3(), m = new TH.Vector3();
+    prueba.copy(cam, false); prueba.fov = 40; prueba.updateProjectionMatrix();
+    let mejor = null;
+    for (const f of [.5, .6, .4, .7, .3]) {
+      m.copy(a).lerp(b, f);
+      for (let d = 30; d < 700; d *= 1.06) {
+        prueba.position.copy(m).addScaledVector(atras, d * Math.cos(el2)); prueba.position.y += d * Math.sin(el2);
+        prueba.lookAt(m); prueba.updateMatrixWorld();
+        q.copy(pa).project(prueba); const ya = q.y, xa = q.x;
+        q.copy(pb).project(prueba);
+        if (ya > piso && q.y < tope && Math.abs(xa) < .88 && Math.abs(q.x) < .88) { if (!mejor || d < mejor.d) mejor = { d, f }; break; }
+      }
+    }
+    const dist = (mejor ? mejor.d : 160) * zoomU;
+    quiereMira.copy(a).lerp(b, mejor ? mejor.f : .5);
     quierePos.copy(quiereMira).addScaledVector(atras, dist * Math.cos(el2)).add(new TH.Vector3(0, dist * Math.sin(el2), 0));
   }
 
@@ -404,9 +421,10 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       const u = (ahora - tour.t0) / 1000 / tour.dur;
       if (u > 1.35) { tour = null; objetivo(); }
       else {
-        // la cámara va 13 unidades detrás del punto que avanza, a 2,9 m de altura; al llegar mira el producto
+        // la cámara va 13 unidades detrás del punto que avanza, a 2,9 m de altura; al llegar mira la parte alta
+        // de la góndola, para que se vean los haces y el letrero "Vaya aquí" juntos
         const e = suave(Math.min(1, u)), d = e * tour.L, c = sobre(tour.pts, d - 13 - e * 4), m = sobre(tour.pts, d + 9);
-        const mira = P(m.x, m.y, 1.8), fin = P(tour.fin[0], tour.fin[1], 1.6), w = Math.max(0, Math.min(1, (e - .6) / .4));
+        const mira = P(m.x, m.y, 1.8), fin = P(tour.fin[0], tour.fin[1], ALTO_G * .9), w = Math.max(0, Math.min(1, (e - .6) / .4));
         quierePos.copy(P(c.x, c.y, 5.8 + e * 2.2)); quiereMira.copy(mira.lerp(fin, w * w * .85));
         // nunca pegada al destino: al menos 15 unidades en el piso (si no, una nevera llena toda la pantalla)
         const dx = quierePos.x - fin.x, dz = quierePos.z - fin.z, dd = Math.hypot(dx, dz);
@@ -454,7 +472,9 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   const tam = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h;
     const arriba = opts.arriba || 0;   // px tapados por botones flotantes
     if (arriba) cam.setViewOffset(w, h + arriba, 0, 0, w, h); else cam.clearViewOffset();
-    cam.updateProjectionMatrix(); altoLienzo = h + arriba; fijos.forEach(escalaFija); pedir(); };
+    cam.updateProjectionMatrix(); altoLienzo = h + arriba; fijos.forEach(escalaFija);
+    if (sigue && !tour && Rr && paso >= 0) objetivo();   // el encuadre depende del alto visible
+    pedir(); };
   const ro = new ResizeObserver(tam); ro.observe(host); tam();
   el.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; });
   el.addEventListener('webglcontextrestored', () => pedir());

@@ -173,6 +173,7 @@ const priceOf = p => list.includes(p.id) && q(p.id) > 1 ? `${money(p.precio * q(
 const srow = p => `<li class="row">${thumb(p)}<div class="t"><b>${esc(p.nombre)}</b><span>${addrSm(p)}${priceOf(p)}</span></div>${control(p)}</li>`;
 function renderSearch(){
   const term = norm($('#q').value.trim());
+  $('#pSearch').classList.toggle('conQ', !!term);
   const items = D.productos.filter(p => !term || norm(p.nombre + ' ' + p.categoria + ' ' + (p.seccion ? secOf(p.seccion).nombre : '')).includes(term));
   $('#savedWrap').hidden = !!term;
   if (!items.length){ $('#cat').innerHTML = `<div class="empty"><b>No encontramos “${esc($('#q').value)}”</b>Pruebe con otra palabra o toque una de las sugerencias.</div>`; return; }
@@ -304,6 +305,9 @@ function drawRoute(){
   }
   RM.draw(o);
   if (G) G.ruta(R, s);
+  // el lector de pantalla oye el mapa como el paso actual, no como una imagen sin más
+  const lee = !started ? `Mapa de la tienda con su ruta de ${n === 1 ? "1 parada" : n + " paradas"}` : s < n ? `Usted está aquí. Vaya a ${stopName(R.steps[s])}, a ${m(R.steps[s].items[0].legLen)}` : "Usted está aquí. Vaya a las cajas";
+  $("#map").setAttribute("aria-label", lee); $("#g3d").setAttribute("aria-label", lee + ", en 3D");
 }
 function renderCard(){
   const c = $('#card'), n = R.steps.length, all = itemsAll();
@@ -320,7 +324,7 @@ function renderCard(){
     const main = pn === 0 ? 'Siguiente parada' : st.items.length === 1 || pn === 1 ? 'Ya lo tengo' : `Ya tengo los ${pn}`;
     const big = st.key[0] === 's' ? `<span class="addr w">${code(st.key.slice(1))}</span>` : `<span class="addr">${st.key.slice(1)}</span>`;
     c.innerHTML = `<div class="meta"><span>Parada ${s + 1} de ${n}</span><span>Faltan ${m(remaining())}</span></div>
-      <div class="bar"><i style="width:${(s / n) * 100}%"></i></div>
+      <div class="bar" role="progressbar" aria-label="Avance del recorrido" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${s}"><i style="width:${(s / n) * 100}%"></i></div>
       <div class="stopH">${big}<div><p>Siguiente, a ${m(st.items[0].legLen)}</p><h2>${esc(stopName(st))}</h2><p>${esc(stopSub(st))}</p></div></div>
       ${R.notice ? `<p class="notice">${esc(R.notice)}</p>` : ''}
       <ul class="picks">${st.items.map((p, i) => `<li class="pick ${p.st === 'ok' ? 'done' : p.st}">

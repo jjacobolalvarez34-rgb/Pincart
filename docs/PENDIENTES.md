@@ -7,7 +7,7 @@ Meta: app para **Android y iPhone** (Capacitor, una sola base de código en `web
 ## Para decidir (Jacobo, en la mañana)
 Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la opción recomendada donde no sea irreversible.
 - [ ] **Dónde publicar la web y la landing.** Recomiendo **Cloudflare Pages** (gratis, rápido en Colombia, y la base de datos D1 y las funciones quedan en el mismo lugar). Vercel también sirve: dejo los dos archivos de configuración listos.
-- [ ] **Cuentas (login).** La pantalla ya está hecha y no obliga a nadie. Falta elegir el servicio: (a) **Supabase** (correo con código, Google y Apple listos, gratis al inicio), (b) Firebase Auth, (c) propio sobre Cloudflare D1 (más trabajo). Recomiendo Supabase. Ojo: si la app ofrece Google en iPhone, Apple exige también "Continuar con Apple".
+- [ ] **Cuentas (login).** La pantalla ya está hecha y no obliga a nadie. Falta elegir el servicio: (a) **Supabase** (correo con código, Google y Apple listos, gratis al inicio), (b) Firebase Auth, (c) propio sobre Cloudflare D1 (más trabajo). Recomiendo Supabase. Ojo: si la app ofrece Google en iPhone, Apple exige también "Continuar con Apple" y una opción para borrar la cuenta desde la app (ver docs/IOS.md).
 - [ ] **Modelo de negocio** (gratis para quien compra y cobro a supermercados, suscripción, publicidad...). Hace falta para el marketing; hoy el documento dice "aún no está definido".
 - [ ] **Animación de inicio.** Queda en espera hasta que esté el logo (lo dijiste tú). El arranque nativo hoy es blanco y sin espera.
 - [ ] **Nombres de las tiendas demo** ("Supermercado La Floresta" y "Hipermercado Gran Plaza"). Son inventados; cámbialos si prefieres otros.
@@ -29,12 +29,12 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] Escanear el QR de los letreros de pasillo (evaluar `@capacitor/barcode-scanner`). Al escanear, "Usted está aquí" pasa a ese letrero.
 - [ ] Accesibilidad: el recorrido se puede seguir solo con lector de pantalla (cada parada se lee como texto), foco visible, contraste AA.
 - [ ] Capa `web/ubicacion.js` con tres fuentes: simulada, QR y beacons (Eddystone, que sirve en Android e iPhone).
-- [ ] Prueba de usuario sin red (contexto offline) y en horizontal.
-- [ ] `docs/IOS.md`: textos de permisos de `Info.plist` y pasos para el día que haya un Mac.
 
 ## Bloqueadas
 
 ## Hecho
+- [x] `docs/IOS.md`: pasos en el Mac, permisos de `Info.plist` en español y reglas de la App Store que nos tocan (Apple obligatorio si hay Google; borrar la cuenta desde la app).
+- [x] Prueba de usuario en horizontal (`HORIZONTAL=1`) y sin red (`prueba-sitio.mjs` exige el aviso).
 - [x] Datos sin internet (`web/datos.js`, IndexedDB) con aviso discreto "Sin conexión · usando datos guardados del DD/MM".
 - [x] Respuesta animada de cada botón: agregar, cantidad, contador, casillas, filas escalonadas, pines que caen y tarjeta de parada que entra del lado al que avanza.
 - [x] Documentación al día: ARCHITECTURE, METODOS, REFERENCIAS y DISENO (proceso, movimiento y colores por tipo).

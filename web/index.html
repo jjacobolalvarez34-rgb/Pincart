@@ -387,15 +387,17 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
   #welcome>*{grid-column:2}
   #welcome .hero{grid-column:1;grid-row:1/-1;margin:0;height:calc(100dvh - 40px)}
   #welcome .hero svg{max-height:calc(100dvh - 40px)}
-  #welcome .store{margin-top:var(--s3)}
+  #welcome .store{margin-top:var(--s3);justify-self:start}
   #welcome h1{font-size:26px}
   .how{display:none}
-  #app.on{display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-  .tbar{grid-column:1/-1}
-  .tabs{grid-column:1;grid-row:2/4;grid-template-columns:1fr;grid-auto-rows:min-content;border-top:0;border-right:1px solid var(--line);padding:8px 0}
+  #app.on{display:grid;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+  .tbar{grid-column:1/-1;grid-row:1;padding-top:calc(6px + var(--safe-t));padding-bottom:6px}
+  .sinred{grid-column:1/-1;grid-row:2}
+  .tabs{grid-column:1;grid-row:3/5;grid-template-columns:1fr;grid-auto-rows:min-content;border-top:0;border-right:1px solid var(--line);padding:8px 0}
   .tabs button{padding:12px 0}
-  .pane{grid-column:2;grid-row:2}
-  .foot{grid-column:2;grid-row:3}
+  .pane{grid-column:2;grid-row:3}
+  .foot{grid-column:2;grid-row:4}
+  #pSearch.conQ .sugg{display:none}   /* con poco alto, al escribir las sugerencias ceden su lugar a los resultados */
   .gh{top:70px}
   .stopH .addr{font-size:18px}
   .toast{bottom:90px;left:100px}

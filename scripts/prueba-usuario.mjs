@@ -16,6 +16,8 @@ const equipos = [
   { nombre: 'android-360', viewport: { width: 360, height: 800 }, dpr: 2, cpu: 4, ua: 'Mozilla/5.0 (Linux; Android 13; SM-A145M) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36' },
   { nombre: 'iphone-390', viewport: { width: 390, height: 844 }, dpr: 3, cpu: 1, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' },
 ];
+// HORIZONTAL=1: el mismo recorrido con los teléfonos acostados.
+if (process.env.HORIZONTAL === '1') for (const e of equipos){ e.nombre = e.nombre.replace(/-\d+$/, '-horizontal'); e.viewport = { width: e.viewport.height, height: e.viewport.width }; }
 
 // Mide en la pantalla actual: botones de menos de 44 px y textos de menos de 12 px (visibles).
 const medir = () => {
