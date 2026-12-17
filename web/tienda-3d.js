@@ -392,7 +392,8 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
 
   // ---------- Ciclo: siempre animado mientras se ve ----------
   let vivo = true, visible = true, activo = true, raf = 0, ult = performance.now(), primera = true;
-  function cuadro(ahora) {
+  function cuadro() {
+    const ahora = performance.now();   // misma base que t0 del recorrido (el sello de rAF puede venir de otro reloj)
     raf = 0; if (!vivo) return;
     const real = Math.min(.25, (ahora - ult) / 1000), dt = Math.min(.05, real); ult = ahora;
     let k = 1 - Math.exp(-real * 3.2);   // suavizado de la cámara (sin rebote)
@@ -448,9 +449,10 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   el.addEventListener('webglcontextrestored', () => pedir());
   general(); pedir();
 
-  return {
+  const api = {
     el,
     ruta,
+    estado: () => ({ tour: !!tour, sigue, paso, cam: cam.position.toArray().map(n => +n.toFixed(1)) }),
     seguir(v) { sigue = v; if (v) { giro = 0; inclina = 0; zoomU = 1; empezarTour(); } else tour = null; objetivo(); },
     vista() { sigue = false; tour = null; giro = 0; inclina = 0; zoomU = 1; general(); },
     girar(v) { giro = v; objetivo(); },
@@ -459,8 +461,10 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       vivo = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', alVer);
       geoRuta.forEach(gm => gm.dispose());
       sc.traverse(o => { if (o.isSprite) { o.material.map && o.material.map.dispose(); o.material.dispose(); } });
-      bolsa.forEach(o => o.dispose && o.dispose()); r.dispose(); r.forceContextLoss(); el.remove();
+      bolsa.forEach(o => o.dispose && o.dispose()); r.dispose(); r.forceContextLoss(); el.remove(); delete host.__guia;
     }
   };
+  host.__guia = api;   // para las pruebas automáticas (estado de la cámara)
+  return api;
 };
 })(typeof window !== 'undefined' ? window : globalThis);

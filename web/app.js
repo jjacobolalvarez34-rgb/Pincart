@@ -491,6 +491,53 @@ function pista3D(){   // una sola vez por visita: cómo se mueve la cámara
   if (pistaVista) return; pistaVista = true;
   const h = $('#hint3d'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3600);
 }
+/* ---------- Cuenta (opcional; web/cuenta.js) ---------- */
+// Nunca bloquea: "Seguir sin cuenta" siempre está. Mientras no haya servidor, cada intento lo explica sin fingir un envío.
+let cuentaDesde = 'welcome';
+const avisoCuenta = t => { $('#cAviso').innerHTML = t ? `<p class="aviso">${svgI('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>')}<span>${esc(t)}</span></p>` : ''; };
+const PRONTO = 'Las cuentas se activan pronto. Por ahora su lista queda guardada en este celular y puede seguir sin cuenta.';
+function abrirCuenta(){
+  cuentaDesde = $('#app').classList.contains('on') ? 'app' : 'welcome';
+  $('#cInicio').hidden = false; $('#cPasoCodigo').hidden = true; avisoCuenta('');
+  $('#cErrCorreo').textContent = ''; $('#cCorreo').removeAttribute('aria-invalid');
+  show('cuenta');
+}
+function cerrarCuenta(){ show(cuentaDesde); }
+function bindCuenta(){
+  const C = window.PincartCuenta;
+  $('#bCuenta').addEventListener('click', abrirCuenta);
+  $('#cVolver').addEventListener('click', cerrarCuenta);
+  $('#cSin').addEventListener('click', () => { show('app'); tab(list.length ? 'list' : 'search'); });
+  for (const b of document.querySelectorAll('[data-prov]')) b.addEventListener('click', () => C.conProveedor(b.dataset.prov).then(r => avisoCuenta(r.ok ? '' : PRONTO)));
+  $('#cFormCorreo').addEventListener('submit', e => {
+    e.preventDefault();
+    const c = $('#cCorreo').value.trim();
+    if (!C.correoValido(c)){ $('#cCorreo').setAttribute('aria-invalid', 'true'); $('#cErrCorreo').textContent = 'Revise el correo: debe ser como nombre@correo.com'; $('#cCorreo').focus(); return; }
+    $('#cCorreo').removeAttribute('aria-invalid'); $('#cErrCorreo').textContent = '';
+    C.pedirCodigo(c).then(r => {
+      if (r.ok){ $('#cA').textContent = c; $('#cInicio').hidden = true; $('#cPasoCodigo').hidden = false; avisoCuenta(''); $('#cCodigo').focus(); }
+      else avisoCuenta(PRONTO);
+    });
+  });
+  $('#cFormCodigo').addEventListener('submit', e => {
+    e.preventDefault();
+    const k = $('#cCodigo').value.replace(/\D/g, '');
+    if (k.length !== 6){ $('#cCodigo').setAttribute('aria-invalid', 'true'); $('#cErrCodigo').textContent = 'El código tiene 6 números.'; return; }
+    C.verificar($('#cA').textContent, k).then(r => { if (r.ok) cerrarCuenta(); else avisoCuenta(r.motivo === 'pronto' ? PRONTO : 'Ese código no sirve. Revise el correo o pida otro.'); });
+  });
+  $('#cCodigo').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.removeAttribute('aria-invalid'); $('#cErrCodigo').textContent = ''; });
+  $('#cOtroCorreo').addEventListener('click', () => { $('#cPasoCodigo').hidden = true; $('#cInicio').hidden = false; $('#cCorreo').focus(); });
+}
+
+/* ---------- Botón Atrás del celular (web/nativo.js) ---------- */
+// Recorrido -> lista; cuenta -> de donde vino; app -> bienvenida. En la bienvenida la app se minimiza.
+addEventListener('pincart:atras', e => {
+  const en = id => $('#' + id).classList.contains('on');
+  if (en('route')){ e.preventDefault(); $('#back').click(); }
+  else if (en('cuenta')){ e.preventDefault(); cerrarCuenta(); }
+  else if (en('app')){ e.preventDefault(); show('welcome'); }
+});
+
 /* ---------- Inicio ---------- */
 function init(data){
   D = data; T = D.tienda; for (const p of D.productos) P[p.id] = p;
@@ -506,6 +553,7 @@ function init(data){
   $('#sugg').innerHTML = ['Arroz', 'Leche', 'Huevos', 'Café', 'Pan', 'Frutas', 'Aseo'].map(x => `<button data-q="${x}">${x}</button>`).join('');
   $('#saved').innerHTML = D.listas.map(l => `<button data-list="${l.id}"><span class="t"><b>${esc(l.nombre)}</b><span>${l.productos.length} productos, ${money(l.productos.reduce((a, id) => a + P[id].precio, 0))}</span></span><em>Agregar</em></button>`).join('');
   heroMap(); show('welcome'); sync();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('anim')));
 
   $('#go').addEventListener('click', () => { show('app'); tab(list.length ? 'list' : 'search'); });
   $('#q').addEventListener('input', renderSearch);
@@ -541,6 +589,7 @@ function init(data){
     if (b.id === 'again'){ list = []; qty = {}; done = new Set(); show('app'); tab('search'); sync(); }
   });
   bindSheet();
+  bindCuenta();
   addEventListener('resize', () => {
     if ($('#route').classList.contains('on')){ layoutSheet(); moveMap(); }
     if (tabNow === 'map' && $('#app').classList.contains('on')) AM.move(AM.all(), true);

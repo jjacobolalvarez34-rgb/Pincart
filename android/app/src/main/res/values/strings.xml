@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pincart</string>
+    <string name="title_activity_main">Pincart</string>
+    <string name="package_name">co.pincart.app</string>
+    <string name="custom_url_scheme">co.pincart.app</string>
+</resources>

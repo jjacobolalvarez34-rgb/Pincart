@@ -71,9 +71,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .stores a span{font-size:13px;color:var(--mut)}
 .stores a.on b::after{content:" · actual";font-weight:500;color:var(--g)}
 .hint{margin:var(--s2) 0 0;font-size:13px;color:var(--mut)}
+.where .link{white-space:nowrap;flex:none}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:-6px 0}
+/* Transiciones entre pantallas y entrada escalonada de la bienvenida */
+.anim .view.on{animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}   /* desde la segunda pantalla: la primera pinta de una vez */
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+#welcome.on>:not(:first-child){animation:sube .5s cubic-bezier(.2,.8,.2,1) backwards}
+#welcome.on>:nth-child(2){animation-delay:.05s}#welcome.on>:nth-child(3){animation-delay:.1s}#welcome.on>:nth-child(4){animation-delay:.15s}
+#welcome.on>:nth-child(5){animation-delay:.2s}#welcome.on>:nth-child(6){animation-delay:.26s}#welcome.on>:nth-child(n+7){animation-delay:.32s}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}}
 </style>
 <section id="welcome" class="view">
-  <div class="brand" id="brandW"></div>
+  <div class="wtop"><div class="brand" id="brandW"></div><button class="link" id="bCuenta">Ingresar</button></div>
   <span class="store"><i></i>Modo tienda activo</span>
   <h1>Haga su mercado sin dar vueltas</h1>
   <p>Busque sus productos en <b id="wStore"></b>, vea en qué pasillo están y siga la ruta más corta hasta las cajas.</p>
@@ -82,6 +91,57 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   <button class="btn w" id="go">Empezar</button>
   <div class="where"><span id="wKind"></span><button class="link" id="change" aria-expanded="false" aria-controls="storesWrap">Cambiar de tienda</button></div>
   <div id="storesWrap" hidden><p class="hint">Tiendas de demostración. En una tienda real, la entrada es el código QR del carrito.</p><nav class="stores" id="stores" aria-label="Tiendas"></nav></div>
+</section>
+
+<!-- Cuenta (opcional) -->
+<style>
+#cuenta.on{display:flex;flex-direction:column;min-height:100dvh;padding:calc(var(--s3) + var(--safe-t)) var(--s5) calc(var(--s5) + var(--safe-b))}
+#cuenta .top{display:flex;align-items:center;margin:0 -8px var(--s5)}
+#cuenta .top button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;font-weight:600}
+#cuenta h1{font-size:28px;margin:0 0 var(--s2);max-width:16ch}
+#cuenta .sub{margin:0 0 var(--s5);color:var(--mut);max-width:34ch}
+#cuenta .prov{display:grid;gap:var(--s3)}
+#cuenta .o{display:flex;align-items:center;gap:var(--s3);margin:var(--s5) 0 var(--s4);font-size:13px;color:var(--mut)}
+#cuenta .o::before,#cuenta .o::after{content:"";flex:1;height:1px;background:var(--line)}
+.campo{display:grid;gap:6px;margin-bottom:var(--s4)}
+.campo span{font-size:14px;font-weight:600}
+.campo input{height:50px;border:1px solid #CBD2CE;border-radius:10px;padding:0 var(--s4);font:400 16px var(--f);color:var(--ink);background:#fff;outline:none;-webkit-appearance:none}
+.campo input:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
+.campo input[aria-invalid=true]{border-color:var(--red)}
+.campo .err{font-size:13px;color:var(--red);min-height:0}
+#cCodigo{letter-spacing:.4em;font-weight:600;text-align:center}
+.aviso{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:10px;background:var(--gl);color:var(--g2);font-size:14px;animation:sube .3s cubic-bezier(.2,.8,.2,1) both}
+.aviso .ic{flex:none;width:20px;height:20px;margin-top:1px}
+#cuenta .pie{margin-top:auto;padding-top:var(--s5);display:grid;gap:var(--s2);text-align:center}
+#cuenta .pie p{margin:0;font-size:13px;color:var(--mut)}
+#cuenta [data-paso]{animation:entra .3s cubic-bezier(.2,.8,.2,1) both}
+</style>
+<section id="cuenta" class="view" aria-labelledby="cTitulo">
+  <div class="top"><button id="cVolver"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver</button></div>
+  <div data-paso="inicio" id="cInicio">
+    <h1 id="cTitulo">Guarde sus listas en su cuenta</h1>
+    <p class="sub">Así las tiene en cualquier celular y no se pierden si cambia de teléfono.</p>
+    <div class="prov">
+      <button class="btn sec w" data-prov="google">Continuar con Google</button>
+      <button class="btn sec w" data-prov="apple">Continuar con Apple</button>
+    </div>
+    <p class="o">o con su correo</p>
+    <form id="cFormCorreo" novalidate>
+      <label class="campo"><span>Correo electrónico</span><input id="cCorreo" type="email" inputmode="email" autocomplete="email" enterkeyhint="send" placeholder="nombre@correo.com" aria-describedby="cErrCorreo"><em class="err" id="cErrCorreo" aria-live="polite"></em></label>
+      <button class="btn w" type="submit">Recibir un código</button>
+    </form>
+  </div>
+  <div data-paso="codigo" id="cPasoCodigo" hidden>
+    <h1>Revise su correo</h1>
+    <p class="sub">Le enviamos un código de 6 números a <b id="cA"></b>. Escríbalo aquí.</p>
+    <form id="cFormCodigo" novalidate>
+      <label class="campo"><span>Código</span><input id="cCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-describedby="cErrCodigo"><em class="err" id="cErrCodigo" aria-live="polite"></em></label>
+      <button class="btn w" type="submit">Entrar</button>
+    </form>
+    <button class="link" id="cOtroCorreo">Usar otro correo</button>
+  </div>
+  <div id="cAviso" role="status"></div>
+  <div class="pie"><button class="btn sec w" id="cSin">Seguir sin cuenta</button><p>Sin cuenta, su lista queda guardada en este celular.</p></div>
 </section>
 
 <!-- App: Buscar, Mi lista, Mapa -->
@@ -331,6 +391,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   <p class="sr" aria-live="polite" id="say"></p>
 </section>
 
+<script src="nativo.js"></script>
+<script src="cuenta.js"></script>
 <script src="motor-ruta.js"></script>
 <script src="app.js"></script>
 </body>

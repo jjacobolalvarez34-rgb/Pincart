@@ -1,0 +1,28 @@
+{
+  "name": "pincart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Guía de compras dentro del supermercado: lista, mapa y la ruta más corta.",
+  "scripts": {
+    "tiendas": "node scripts/generar-tiendas.mjs",
+    "servir": "npx --yes serve web -l 5173",
+    "sincronizar": "npx cap sync",
+    "android": "npx cap open android"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjacobolalvarez34-rgb/Pincart.git"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}

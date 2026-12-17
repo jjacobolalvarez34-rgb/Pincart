@@ -61,6 +61,12 @@ for (const tiendaId of listaTiendas) for (const eq0 of equipos) {
   const toca = async (sel) => { await page.locator(sel).first().tap(); r.toques++; };
 
   await toma('1-bienvenida');
+  // Cuenta opcional: se abre, se prueba un correo mal escrito y uno bien escrito, y se vuelve (no cuenta en los toques del flujo)
+  const t0q = r.toques;
+  await toca('#bCuenta'); await toma('1b-cuenta');
+  await page.locator('#cCorreo').fill('maria@correo'); await toca('#cFormCorreo .btn'); await toma('1c-cuenta-correo-malo');
+  await page.locator('#cCorreo').fill('maria@correo.com'); await toca('#cFormCorreo .btn'); await toma('1d-cuenta-aviso');
+  await toca('#cVolver'); r.toques = t0q;
   await toca('#go'); await toma('2-buscar');
   await page.locator('#q').fill('arroz'); r.toques++; await toma('3-resultados');
   await toca('#cat [data-add]'); await toma('4-agregado');
@@ -72,7 +78,14 @@ for (const tiendaId of listaTiendas) for (const eq0 of equipos) {
   await page.waitForFunction(() => document.querySelector('#route.v3 #g3d canvas') || !document.querySelector('#route').classList.contains('v3') && /disponible/.test(document.querySelector('#say').textContent), null, { timeout: 30000 }).catch(() => {});
   r.tresD = await page.evaluate(() => ({ canvas: !!document.querySelector('#g3d canvas'), en3d: document.querySelector('#route').classList.contains('v3'), aviso: document.querySelector('#say').textContent }));
   await page.waitForTimeout(1500); await toma('7-ruta-resumen-3d');
-  await toca('#card .btn'); await page.waitForTimeout(1600); await toma('8a-recorrido-3d'); await page.waitForTimeout(6500); await toma('8b-parada-1-3d');
+  await toca('#card .btn');
+  // La cámara tiene que bajar detrás de la persona (recorrido por el camino): se mide la altura mínima en 3 s
+  r.recorridoCamara = await page.evaluate(async () => {
+    let min = 1e9, vio = false; const g = document.querySelector('#g3d').__guia;
+    for (let i = 0; i < 15 && g; i++) { const e = g.estado(); vio = vio || e.tour; min = Math.min(min, e.cam[1]); await new Promise(r => setTimeout(r, 200)); }
+    return { hubo: vio, alturaMinima: +min.toFixed(1) };
+  });
+  await toma('8a-recorrido-3d'); await page.waitForTimeout(6500); await toma('8b-parada-1-3d');
   await toca('#got'); await page.waitForTimeout(8000); await toma('9-parada-2-3d');
   await toca('#b3d'); await toma('10-parada-2-plano');
   await toca('#b3d'); await page.waitForTimeout(800); await toma('11-de-vuelta-3d');
@@ -85,6 +98,6 @@ for (const [eq, r] of Object.entries(reporte)) {
   console.log(`\n== ${eq}: carga ${r.cargaMs} ms (primer pintado ${r.metricas.primerPintado} ms) · ${(r.bytes / 1024).toFixed(0)} KB · ${r.toques} toques · errores ${r.errores.length} · externas ${r.externas.length}`);
   if (r.errores.length) console.log('  errores:', r.errores.slice(0, 5));
   if (r.externas.length) console.log('  externas:', [...new Set(r.externas)].slice(0, 5));
-  console.log('  3D:', JSON.stringify(r.tresD), '· tras alternar:', JSON.stringify(r.tresDTrasCerrar));
+  console.log('  3D:', JSON.stringify(r.tresD), '· tras alternar:', JSON.stringify(r.tresDTrasCerrar), '· recorrido de cámara:', JSON.stringify(r.recorridoCamara));
   for (const [p, m] of Object.entries(r.pantallas)) console.log(`  ${p}: botones<44 ${m.botonesChicos.length} · letra<12 ${m.letraChica.length}`);
 }

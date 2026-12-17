@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): App nativa, cuenta y renders
+- **Capacitor 7** (no el 8: pide Node 24 y el equipo tiene Node 22) con `@capacitor/app`, `splash-screen` y `status-bar`. `npx cap add android` hecho; `android/local.properties` apunta a `D:\Android\sdk`. **Contratiempo:** no hay JDK 21 (solo Java 1.8), así que el APK aún no compila; quedó en "Necesita a la persona" con la propuesta de instalarlo en D:.
+- `web/nativo.js`: barra de estado clara y botón Atrás de Android (recorrido -> lista -> bienvenida -> minimizar). En el navegador no hace nada.
+- **Cuenta opcional** (`web/cuenta.js` + pantalla `#cuenta`): Google, Apple o correo con código; valida el correo y explica que las cuentas se activan pronto, sin fingir un envío. "Seguir sin cuenta" siempre visible. El servicio queda en "Para decidir" (recomiendo Supabase).
+- Transiciones: cada pantalla entra con un deslizamiento corto y la bienvenida aparece escalonada; la marca pinta de una vez para no retrasar el primer pintado (se vio que lo dejaba en 0 en la prueba).
+- Renders (`scripts/renders.mjs`, reloj controlado, salida en `logs/renders/`). **Contratiempo:** en este PC el WebGL va por software y no se alcanza a fotografiar el recorrido de cámara a tiempo; se agregó `estado()` a la guía y la prueba de usuario mide que la cámara baje (altura mínima 5,6 en las cuatro corridas).
+- Animación de inicio: en espera del logo, como pidió Jacobo.
+
 ## 2026-12-17 (madrugada): Guía en 3D "Usted está aquí -> Vaya aquí"
 - Pedido de Jacobo: el plano 2D confunde; quiere ver en 3D dónde está, qué tiene cerca y cómo se ve a donde va. Nuevo `web/tienda-3d.js`, compartido con la futura landing: góndolas armadas (zócalo, panel, parales cada 1,25 m, 5 repisas con cenefa, copete del color de lo que vende el pasillo y productos variados), letreros colgantes con número y categoría, secciones con mostrador o nevera, cajas, persona con su "Usted está aquí", haces de luz en los productos y "Vaya aquí · ...".
 - Cámara: al llegar a una parada sale detrás de la persona a 2,8 m de altura y recorre el camino hasta el producto; después queda detrás de ella mostrando a la vez dónde está y a dónde va. Tocar la vista la deja libre; "Seguir mi paso" repite el recorrido.
