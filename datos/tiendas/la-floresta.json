@@ -1,0 +1,24 @@
+{
+  "id": "la-floresta", "nombre": "Supermercado La Floresta", "formato": "Supermercado", "ciudad": "Medellín", "ficticia": true, "version": 1,
+  "nota": "Tienda inventada para la demostración. Supermercado de barrio grande: 8 pasillos y frescos alrededor.",
+  "ancho": 100, "alto": 140, "metrosPorUnidad": 0.5,
+  "entrada": { "x": 15, "y": 134, "puerta": { "x1": 4, "y1": 140, "x2": 26, "y2": 140 } },
+  "cajas": { "x": 64, "y": 109, "zona": { "x": 40, "y": 111, "w": 54, "h": 11 }, "cantidad": 5 },
+  "secciones": [
+    { "id": "frutas", "nombre": "Frutas y verduras", "codigo": "FV", "tipo": "frutas", "x": 0, "y": 14, "w": 11, "h": 68, "categorias": ["frutas"] },
+    { "id": "carnes", "nombre": "Carnes y pescados", "codigo": "CA", "tipo": "carnes", "x": 0, "y": 86, "w": 11, "h": 36, "categorias": ["carnes", "pescaderia"] },
+    { "id": "panaderia", "nombre": "Panadería", "codigo": "PA", "tipo": "panaderia", "x": 20, "y": 0, "w": 64, "h": 10, "categorias": ["panaderia"] },
+    { "id": "lacteos", "nombre": "Lácteos y huevos", "codigo": "LH", "tipo": "lacteos", "x": 89, "y": 14, "w": 11, "h": 86, "categorias": ["lacteos", "charcuteria"] }
+  ],
+  "bloques": [
+    { "orient": "v", "x": 19, "y1": 24, "y2": 98, "n": 8, "paso": 7.5, "ancho": 3, "numero": 1, "lineas": [17, 104],
+      "categorias": [["granos"], ["despensa", "salsas"], ["desayuno"], ["snacks", "dulces"], ["bebidas", "jugos"], ["aseo", "lavado", "papel"], ["cuidado", "cabello"], ["congelados"]] }
+  ],
+  "corredores": [
+    [[15, 17], [85.5, 17]], [[15, 104], [85.5, 104]], [[15, 17], [15, 134]], [[85.5, 17], [85.5, 104]], [[64, 104], [64, 109]]
+  ],
+  "listas": [
+    { "id": "semana", "nombre": "Mercado de la semana", "productos": ["Arroz blanco 1 kg", "Fríjol cargamanto 500 g", "Aceite vegetal 1 L", "Huevos x30", "Leche entera 1 L", "Pechuga de pollo", "Carne molida", "Cebolla cabezona", "Tomate chonto", "Papa pastusa", "Banano", "Pan tajado", "Papel higiénico x4", "Detergente en polvo 1 kg", "Café molido 250 g", "Atún en agua", "Queso campesino", "Crema dental"] },
+    { "id": "desayuno", "nombre": "Desayuno", "productos": ["Pan tajado", "Huevos x30", "Leche entera 1 L", "Café molido 250 g", "Chocolate de mesa", "Queso campesino", "Mantequilla", "Harina para arepas 1 kg", "Jugo de naranja 1 L", "Almojábanas x6", "Mora"] }
+  ]
+}

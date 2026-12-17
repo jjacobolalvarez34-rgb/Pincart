@@ -1,0 +1,28 @@
+{
+ "tiendas": [
+  {
+   "id": "gran-plaza",
+   "nombre": "Hipermercado Gran Plaza",
+   "formato": "Hipermercado",
+   "ciudad": "Bogotá",
+   "archivo": "tiendas/gran-plaza.json",
+   "version": 1,
+   "productos": 194,
+   "pasillos": 27,
+   "secciones": 11,
+   "area_m2": 13000
+  },
+  {
+   "id": "la-floresta",
+   "nombre": "Supermercado La Floresta",
+   "formato": "Supermercado",
+   "ciudad": "Medellín",
+   "archivo": "tiendas/la-floresta.json",
+   "version": 1,
+   "productos": 127,
+   "pasillos": 8,
+   "secciones": 4,
+   "area_m2": 3500
+  }
+ ]
+}

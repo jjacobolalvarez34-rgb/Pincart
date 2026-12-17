@@ -32,7 +32,9 @@ const medir = () => {
 
 const reporte = {};
 const browser = await chromium.launch();
-for (const eq of equipos) {
+const listaTiendas = await (await fetch(new URL('tiendas/index.json', URL_))).json().then(x => x.tiendas.map(t => t.id)).catch(() => ['']);
+for (const tiendaId of listaTiendas) for (const eq0 of equipos) {
+  const eq = { ...eq0, nombre: (tiendaId ? tiendaId + '-' : '') + eq0.nombre };
   const ctx = await browser.newContext({ viewport: eq.viewport, deviceScaleFactor: eq.dpr, isMobile: true, hasTouch: true, userAgent: eq.ua, locale: 'es-CO' });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
@@ -46,7 +48,7 @@ for (const eq of equipos) {
   page.on('response', async s => { try { const b = await s.body(); r.bytes += b.length; } catch {} });
 
   const t0 = Date.now();
-  await page.goto(URL_, { waitUntil: 'load' });
+  await page.goto(URL_ + (tiendaId ? '?tienda=' + tiendaId : ''), { waitUntil: 'load' });
   await page.waitForSelector('#go', { state: 'visible' });
   r.cargaMs = Date.now() - t0;
   r.metricas = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0], p = performance.getEntriesByType('paint'); return { domListo: Math.round(n.domContentLoadedEventEnd), primerPintado: Math.round((p.find(x => x.name === 'first-contentful-paint') || {}).startTime || 0) }; });

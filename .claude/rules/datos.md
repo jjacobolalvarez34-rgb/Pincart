@@ -1,11 +1,15 @@
 ---
 paths:
-  - "web/data.json"
+  - "datos/**"
+  - "web/tiendas/**"
+  - "scripts/generar-tiendas.mjs"
   - "tests/datos.test.mjs"
 ---
-# Reglas de datos (web/data.json)
+# Reglas de datos (tiendas y catálogo)
 
-- Producto: `id` (p01…), `nombre`, `categoria`, `x`, `y`, `precio` (COP, entero), `icono` (nombre de Lucide que exista en `ICONS` de app.js), `imagen` (ruta o null) y uno de `pasillo` (1–8) o `seccion` (frutas, carnes, lacteos, panaderia).
-- Las coordenadas deben caer dentro del local y junto a su pasillo o sección. Si mueves un producto, corre las pruebas: `tests/datos.test.mjs` lo valida.
-- Las `listas` solo referencian ids que existan.
-- Para agregar un ícono nuevo, cópialo de lucide-static (licencia ISC) al objeto `ICONS` de app.js.
+- **La fuente está en `datos/`**: `datos/catalogo.json` (categorías con su "tipo" de color y productos) y `datos/tiendas/<id>.json` (plano compacto: bloques de pasillos, secciones, corredores principales, entrada, cajas y listas por nombre de producto).
+- `web/tiendas/*.json` **se genera**, no se edita a mano: `node scripts/generar-tiendas.mjs`. Una prueba falla si quedó desactualizado.
+- Producto del catálogo: `id` (p01…), `nombre`, `categoria` (id de `categorias`), `precio` (COP, entero), `icono` (nombre de Lucide que exista en `ICONS` de app.js) e `imagen` (ruta o null).
+- Cada tienda decide qué vende con las `categorias` de sus pasillos y secciones. Las listas guardadas usan nombres de producto; el generador falla si la tienda no vende alguno.
+- Un "tipo" nuevo necesita su color en `DEPT` de app.js y en `docs/DISENO.md`. Un ícono nuevo se copia de lucide-static (ISC) a `ICONS`.
+- Todas las tiendas son **ficticias** (`"ficticia": true`). Nunca uses nombres, logos ni planos de cadenas reales.

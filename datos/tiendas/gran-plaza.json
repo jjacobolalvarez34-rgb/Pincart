@@ -1,0 +1,38 @@
+{
+  "id": "gran-plaza", "nombre": "Hipermercado Gran Plaza", "formato": "Hipermercado", "ciudad": "Bogotá", "ficticia": true, "version": 1,
+  "nota": "Tienda inventada para la demostración. Hipermercado de unos 13.000 m²: 27 pasillos en tres bloques, avenida central, pasillo transversal, frescos en el perímetro, islas de electro y textil, droguería y 14 cajas.",
+  "ancho": 200, "alto": 260, "metrosPorUnidad": 0.5,
+  "entrada": { "x": 155, "y": 254, "puerta": { "x1": 142, "y1": 260, "x2": 168, "y2": 260 } },
+  "cajas": { "x": 78, "y": 208, "zona": { "x": 16, "y": 214, "w": 124, "h": 12 }, "cantidad": 14 },
+  "secciones": [
+    { "id": "panaderia", "nombre": "Panadería", "codigo": "PA", "tipo": "panaderia", "x": 20, "y": 0, "w": 40, "h": 16, "categorias": ["panaderia"] },
+    { "id": "pescaderia", "nombre": "Pescadería", "codigo": "PE", "tipo": "pescaderia", "x": 64, "y": 0, "w": 36, "h": 16, "categorias": ["pescaderia"] },
+    { "id": "carnes", "nombre": "Carnes", "codigo": "CA", "tipo": "carnes", "x": 104, "y": 0, "w": 42, "h": 16, "categorias": ["carnes"] },
+    { "id": "charcuteria", "nombre": "Quesos y carnes frías", "codigo": "QC", "tipo": "charcuteria", "x": 150, "y": 0, "w": 46, "h": 16, "categorias": ["charcuteria"] },
+    { "id": "frutas", "nombre": "Frutas y verduras", "codigo": "FV", "tipo": "frutas", "x": 0, "y": 28, "w": 14, "h": 102, "categorias": ["frutas"] },
+    { "id": "licores", "nombre": "Vinos y licores", "codigo": "VL", "tipo": "licores", "x": 0, "y": 136, "w": 14, "h": 62, "categorias": ["licores"] },
+    { "id": "lacteos", "nombre": "Lácteos y huevos", "codigo": "LH", "tipo": "lacteos", "x": 186, "y": 28, "w": 14, "h": 82, "categorias": ["lacteos"] },
+    { "id": "congelados", "nombre": "Congelados", "codigo": "CO", "tipo": "congelados", "x": 186, "y": 114, "w": 14, "h": 84, "categorias": ["congelados"] },
+    { "id": "electro", "nombre": "Electro y tecnología", "codigo": "ET", "tipo": "electro", "x": 106, "y": 110, "w": 34, "h": 86, "isla": true, "categorias": ["electro", "iluminacion"] },
+    { "id": "textil", "nombre": "Textil y calzado", "codigo": "TC", "tipo": "ropa", "x": 146, "y": 110, "w": 32, "h": 86, "isla": true, "categorias": ["ropa"] },
+    { "id": "drogueria", "nombre": "Droguería", "codigo": "DR", "tipo": "farmacia", "x": 172, "y": 210, "w": 26, "h": 28, "categorias": ["farmacia"] }
+  ],
+  "bloques": [
+    { "orient": "v", "x": 21, "y1": 110, "y2": 196, "n": 9, "paso": 8, "ancho": 3, "numero": 1, "lineas": [102, 204],
+      "categorias": [["granos"], ["despensa"], ["salsas"], ["listas"], ["desayuno"], ["snacks"], ["dulces"], ["bebidas"], ["jugos"]] },
+    { "orient": "v", "x": 21, "y1": 30, "y2": 96, "n": 9, "paso": 8, "ancho": 3, "numero": 10, "lineas": [24, 102],
+      "categorias": [["importados"], ["aseo"], ["lavado"], ["papel"], ["cuidado"], ["cabello"], ["salud"], ["bebe"], ["mascotas"]] },
+    { "orient": "v", "x": 104, "y1": 30, "y2": 96, "n": 9, "paso": 8, "ancho": 3, "numero": 19, "lineas": [24, 102],
+      "categorias": [["menaje"], ["hogar"], ["herramientas"], ["pinturas"], ["jugueteria"], ["papeleria"], ["deportes"], ["camping"], ["salud"]] }
+  ],
+  "corredores": [
+    [[18, 24], [182, 24]], [[18, 102], [182, 102]], [[18, 204], [182, 204]],
+    [[18, 24], [18, 204]], [[182, 24], [182, 204]], [[100, 24], [100, 204]], [[143, 102], [143, 204]],
+    [[78, 204], [78, 208]], [[155, 204], [155, 254]], [[182, 204], [182, 224]], [[182, 224], [172, 224]]
+  ],
+  "listas": [
+    { "id": "mes", "nombre": "Mercado del mes", "productos": ["Arroz blanco 1 kg", "Fríjol cargamanto 500 g", "Aceite vegetal 1 L", "Café molido 250 g", "Agua sin gas 1,5 L", "Detergente en polvo 1 kg", "Papel higiénico x4", "Champú 400 ml", "Banano", "Tomate chonto", "Papa pastusa", "Pechuga de pollo", "Pan tajado", "Leche entera 1 L", "Huevos x30", "Queso doble crema", "Concentrado para perro 4 kg", "Pañales etapa 3 x30", "Helado de vainilla 1 L", "Vitamina C x100"] },
+    { "id": "asado", "nombre": "Asado del domingo", "productos": ["Costilla de res", "Chuleta de cerdo", "Salchichas", "Cerveza en lata x6", "Gaseosa 1,5 L", "Papa pastusa", "Cebolla cabezona", "Tomate chonto", "Limón", "Aguacate", "Salsa BBQ", "Platos desechables x20", "Servilletas x300", "Pan francés"] },
+    { "id": "clases", "nombre": "Regreso a clases", "productos": ["Cuaderno 100 hojas", "Lápices de colores x12", "Tijeras escolares", "Libro para colorear", "Tenis blancos", "Camiseta básica", "Barras de cereal x6", "Jugo de naranja 1 L", "Audífonos inalámbricos"] }
+  ]
+}

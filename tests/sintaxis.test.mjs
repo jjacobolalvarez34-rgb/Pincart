@@ -8,6 +8,7 @@ test('web/app.js se puede leer sin errores de sintaxis', () => {
 
 test('index.html carga app.js y tiene título y viewport', () => {
   const h = leer('web/index.html');
+  assert.match(h, /<script src="motor-ruta\.js"><\/script>/);
   assert.match(h, /<script src="app\.js"><\/script>/);
   assert.match(h, /<title>[^<]+<\/title>/);
   assert.match(h, /name="viewport"/);

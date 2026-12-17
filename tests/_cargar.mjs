@@ -1,20 +1,32 @@
-// Utilidades de prueba: carga data.json y extrae el motor de ruta de web/app.js sin navegador.
+// Utilidades de prueba: cargan las tiendas (web/tiendas) y el motor de ruta (web/motor-ruta.js) sin navegador.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 export const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const leer = r => readFileSync(join(raiz, r), 'utf8');
-export const datos = () => JSON.parse(leer('web/data.json'));
+export const indice = () => JSON.parse(leer('web/tiendas/index.json')).tiendas;
+export const tienda = id => JSON.parse(leer(`web/tiendas/${id}.json`));
+export const tiendas = () => indice().map(t => ({ ...t, datos: JSON.parse(leer('web/' + t.archivo)) }));
 export const appJs = () => leer('web/app.js');
 export function iconos(){
   const m = appJs().match(/const ICONS = (\{.*?\});\n/s);
   if (!m) throw new Error('No se encontró const ICONS en web/app.js');
   return JSON.parse(m[1]);
 }
+export function tipos(){
+  const m = appJs().match(/const DEPT = \{([\s\S]*?)\n\};/);
+  if (!m) throw new Error('No se encontró const DEPT en web/app.js');
+  return new Set([...m[1].matchAll(/(\w+): \[/g)].map(x => x[1]));
+}
 export function motor(T, productos){
   const P = Object.fromEntries(productos.map(p => [p.id, p]));
-  const src = appJs();
-  const a = src.indexOf('/* ---------- Grafo de pasillos'), b = src.indexOf('/* ---------- Dirección');
-  if (a < 0 || b < 0) throw new Error('No se encontraron las secciones "Grafo de pasillos" y "Dirección" en web/app.js. Si las renombraste, actualiza tests/_cargar.mjs.');
-  return new Function('T', 'P', src.slice(a, b) + '\nreturn { buildGraph, dijkstra, nearest, twoOpt, plan, toSteps, keyOf, len };')(T, P);
+  const ctx = {};
+  new Function('globalThis', leer('web/motor-ruta.js'))(ctx);
+  if (typeof ctx.PincartMotor !== 'function') throw new Error('web/motor-ruta.js no define PincartMotor');
+  return ctx.PincartMotor(T, P);
 }
+// Distancia de un punto a un segmento [a, b]
+export const aSegmento = (p, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+};
