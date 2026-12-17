@@ -19,3 +19,6 @@ android/app/src/main/assets/public/
 
 # Copia del harness original (ya está desempacado en el repo)
 pincart-harness.zip
+
+# Base local generada
+db/*.sqlite

@@ -2,6 +2,13 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Base de datos y guía de marketing
+- **Base de datos** SQLite / Cloudflare D1: esquema en `db/migraciones/0001_inicial.sql` (catálogo, tiendas, pasillos, secciones, góndolas, corredores, ubicaciones con precio por tienda, listas, y tablas de cuentas para cuando se active el servicio). `scripts/base-datos.mjs` genera `db/semilla.sql`, crea la base local (`db/pincart.sqlite`, fuera de git) y exporta cada tienda al mismo JSON que usa la app. El generador de tiendas regenera la semilla.
+- Prueba nueva `tests/base-datos.test.mjs`: JSON -> base -> JSON idéntico en las dos tiendas, llaves foráneas y semilla al día. Usa `node:sqlite` (incluido en Node 22, sin instalar nada).
+- Decisión: la fuente de verdad sigue siendo `datos/` hasta que exista un panel para editar tiendas; entonces pasa a ser la base y el JSON se exporta.
+- **`docs/MARKETING.md`** para el agente de marketing: qué es, problema, qué hace la demo, estado real, lo que se puede y no se puede decir (nada de cadenas reales ni cifras inventadas; el ejemplo de 514 m frente a 1.007 m siempre marcado como ejemplo), público, tono (usted, sin emojis), marca provisional, material y preguntas frecuentes.
+- Pruebas 40/40.
+
 ## 2026-12-17 (madrugada): Landing, publicación y sin internet
 - **Landing** (`sitio/index.html`): poco texto, la tienda en 3D recorriendo sola la ruta, cambio entre supermercado e hipermercado, metros de la ruta frente al orden de la lista, tres pasos con muestras reales y una sola acción ("Probar la demo"). three.js se carga después del primer pintado. En la landing la rueda del mouse no hace zoom (para no robar el desplazamiento) y el 3D deja pasar el gesto vertical.
 - **Publicación:** `node scripts/sitio.mjs` arma `dist/sitio` (landing en `/`, app en `/app/`) con cabeceras de seguridad y caché; `wrangler.toml` (Cloudflare Pages, recomendado) y `vercel.json`. No se publicó nada: falta la cuenta (Para decidir).

@@ -8,6 +8,7 @@ Meta: app para **Android y iPhone** (Capacitor, una sola base de código en `web
 Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la opción recomendada donde no sea irreversible.
 - [ ] **Dónde publicar la web y la landing.** Recomiendo **Cloudflare Pages** (gratis, rápido en Colombia, y la base de datos D1 y las funciones quedan en el mismo lugar). Vercel también sirve: dejo los dos archivos de configuración listos.
 - [ ] **Cuentas (login).** La pantalla ya está hecha y no obliga a nadie. Falta elegir el servicio: (a) **Supabase** (correo con código, Google y Apple listos, gratis al inicio), (b) Firebase Auth, (c) propio sobre Cloudflare D1 (más trabajo). Recomiendo Supabase. Ojo: si la app ofrece Google en iPhone, Apple exige también "Continuar con Apple".
+- [ ] **Modelo de negocio** (gratis para quien compra y cobro a supermercados, suscripción, publicidad...). Hace falta para el marketing; hoy el documento dice "aún no está definido".
 - [ ] **Animación de inicio.** Queda en espera hasta que esté el logo (lo dijiste tú). El arranque nativo hoy es blanco y sin espera.
 - [ ] **Nombres de las tiendas demo** ("Supermercado La Floresta" y "Hipermercado Gran Plaza"). Son inventados; cámbialos si prefieres otros.
 - [ ] **Llave de firma de Android:** la de Mamut Herd o una propia de Pincart. Recomiendo una propia: la llave con la que se publica en Google Play no se cambia fácil y el proyecto es en sociedad.
@@ -24,8 +25,6 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] Revisar cada mañana la rama `nocturno/...` si el modo nocturno corrió, y unirla a main si está bien.
 
 ## Próximo
-- [ ] Base de datos: esquema SQLite / D1 (tiendas, pasillos, secciones, productos, ubicaciones, listas), semilla generada desde `datos/` y exportación al JSON de cada tienda.
-- [ ] `docs/MARKETING.md` para el agente de marketing.
 - [ ] Documentación: `docs/DISENO.md` (proceso y catálogo de colores por tipo), `ARCHITECTURE.md`, `docs/METODOS.md` (motor-ruta, tienda-3d, cuenta, nativo) y `docs/REFERENCIAS.md` (three empaquetado, Lucide, fuente local).
 - [ ] Capa sin internet `web/datos.js`: copia guardada por tienda en IndexedDB, actualización en segundo plano solo si `version` es mayor y pasa la validación. Pruebas con `fetch` simulado.
 - [ ] Indicador discreto: "Sin conexión · usando datos guardados del DD/MM". Nunca bloquea el uso.
@@ -39,6 +38,8 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 ## Bloqueadas
 
 ## Hecho
+- [x] Base de datos SQLite / D1 con semilla y exportación verificada (`scripts/base-datos.mjs`).
+- [x] `docs/MARKETING.md` para el agente de marketing.
 - [x] Landing con la tienda en 3D, sitio listo para Cloudflare Pages o Vercel (`node scripts/sitio.mjs`), PWA que abre sin internet.
 - [x] Guía en 3D "Usted está aquí -> Vaya aquí" con recorrido de cámara por el pasillo (2026-12-17).
 - [x] Plano 2D con globos de "Usted está aquí" y "Vaya aquí", y góndolas del color de su pasillo.

@@ -164,3 +164,7 @@ for (const f of readdirSync(dirFuente).filter(f => f.endsWith('.json')).sort()) 
 }
 // El hipermercado primero en la lista no: el orden lo da el nombre del archivo; la tienda por defecto es la primera.
 writeFileSync(join(dirSalida, 'index.json'), JSON.stringify({ tiendas: indice }, null, 1) + '\n');
+// La semilla de la base de datos sale de lo mismo: se regenera aquí para que nunca quede atrás.
+const { semilla } = await import('./base-datos.mjs');
+writeFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'db', 'semilla.sql'), semilla());
+console.log('db/semilla.sql al día.');
