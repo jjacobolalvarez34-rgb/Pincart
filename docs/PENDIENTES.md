@@ -6,6 +6,8 @@ Meta: app para **Android y iPhone** (Capacitor, una sola base de código en `web
 
 ## Para decidir (Jacobo, en la mañana)
 Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la opción recomendada donde no sea irreversible.
+- [ ] **Precios en la app.** Por el artículo 26 de la Ley 1480, si la app muestra un precio más bajo que el de la caja, el cliente puede exigirlo. Recomiendo no mostrar precios (o solo un total aproximado con aviso) hasta tener la actualización diaria desde el sistema de la tienda. Detalle en docs/COSTOS.md.
+- [ ] **Cómo se cargan los productos en el piloto.** Recomiendo plantilla de Excel en el panel + tabla categoría a pasillo + modo levantamiento con el lector de códigos de barras (docs/COSTOS.md, sección 3). Son unas 2 a 4 semanas de desarrollo.
 - [ ] **Dónde publicar la web y la landing.** Recomiendo **Cloudflare Pages** (gratis, rápido en Colombia, y la base de datos D1 y las funciones quedan en el mismo lugar). Vercel también sirve: dejo los dos archivos de configuración listos.
 - [ ] **Servicio de cuentas.** Ya está decidido: solo Google y Apple (2026-12-17), y la pantalla está lista. Falta elegir el servicio: recomiendo **Supabase** (gratis al inicio, verifica los tokens de Google y Apple, y guarda las listas). Pasos y cuentas necesarias en `docs/CUENTAS.md`.
 - [ ] **Compartir datos: preguntar o activado de entrada.** Hoy se pregunta una vez al final del recorrido y nada sale sin un sí (opt-in). Recomiendo dejarlo así: es lo más limpio con la Ley 1581 y con las tiendas de apps. Si prefieres activado de entrada con opción de apagarlo, se cambia en una línea (`web/medicion.js`).

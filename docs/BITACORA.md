@@ -2,6 +2,11 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (mañana): Costos y catálogo
+- Jacobo pidió calcular los costos y cómo mantener los productos al día. Quedó en docs/COSTOS.md: pagos únicos (Google, Apple, marca SIC, abogado, letreros), costo mensual en tres escenarios (piloto unos USD 10; 50 tiendas USD 45 a 80) y cinco formas de mantener el catálogo.
+- Precios de Cloudflare, Supabase y SIC revisados en la web ese día; letreros, abogado y Mac son rangos para cotizar.
+- Hallazgo: mostrar precios sin actualización diaria es un riesgo por el artículo 26 de la Ley 1480. Quedó en "Para decidir".
+
 ## 2026-12-17 (mañana): Portada más rápida y jerarquía de botones
 - Jacobo: el 3D de la portada tardaba en arrancar; y la entrada de la app era toda blanca, sin jerarquía.
 - **Carga:** three.js, tienda-3d.js y los datos de la tienda se piden desde el head (preload) y en paralelo; antes three.js esperaba a que la página estuviera quieta y a los datos. La primera parada sale a 1,6 s del 3D (antes 2,8 s). Medido: las descargas tardan 0,1–0,2 s en local; armar la escena la primera vez cuesta unos 2,5 s (el navegador compila los gráficos) y 0,2 s las siguientes. No depende de efectos reducidos.
