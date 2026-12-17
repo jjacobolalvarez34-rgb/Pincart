@@ -90,4 +90,4 @@ Español de Colombia, tratando de usted y sin emojis. Las acciones conservan el 
 
 
 ## Opciones para elegir (2026-12-17)
-La lista de tiendas es la excepción a "sin tarjetas": panel gris () con filas blancas tocables y la actual en  con borde verde y chulito. Las acciones secundarias de la entrada (Ingresar, Cambiar de tienda) son , no enlaces de texto, para que se distingan del contenido.
+La lista de tiendas es la excepción a "sin tarjetas": panel gris (`--band`) con filas blancas tocables y la actual en `--gl` con borde verde y chulito. Las acciones secundarias de la entrada (Ingresar, Cambiar de tienda) son `.btn.sec.chico`, no enlaces de texto, para que se distingan del contenido.
