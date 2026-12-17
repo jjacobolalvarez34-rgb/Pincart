@@ -2,6 +2,12 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Renders nuevos y botón que explica
+- Renders de las dos tiendas regenerados a 2x con el encuadre nuevo (`logs/renders/`): en cada parada se ven en el mismo cuadro "Usted está aquí", la ruta y "Vaya aquí".
+- "Armar mi ruta" con la lista vacía ya no es un botón muerto: se ve apagado, pero al tocarlo dice "Agregue al menos un producto para armar su ruta" y lleva a Buscar con el campo listo. Usa `aria-disabled` en vez de `disabled`.
+- `docs/MARKETING.md`: agregados el aviso sin conexión y los letreros QR (como demostración técnica, sin decir que ya existen en tiendas).
+- Hoja imprimible de letreros con QR: queda pendiente. No hay un lector de QR instalado para verificar un generador propio, y un QR sin verificar es peor que ninguno.
+
 ## 2026-12-17 (madrugada): Ubicación por letreros QR
 - `web/ubicacion.js` (PincartUbicacion): cada letrero lleva un enlace `.../app/?tienda=<id>&aqui=<código>`. Códigos: `P3` (mitad del pasillo 3), `P3A` y `P3B` (sus puntas), `S<código de sección>` (el letrero cuelga frente a la sección, sobre el corredor más cercano).
 - Decisión: el QR es un **enlace normal** y no un código propio, porque la cámara de cualquier teléfono lo abre sin instalar nada, y dentro de la app el lector (pendiente) entrega el mismo texto. Así el QR sirve desde el primer día, con o sin la app.

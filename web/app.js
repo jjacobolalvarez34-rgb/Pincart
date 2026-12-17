@@ -233,7 +233,7 @@ function sync(){
   $('#cnt').textContent = list.length === 1 ? '1 producto' : list.length + ' productos';
   $('#badge').hidden = !list.length; $('#badge').textContent = list.length;
   if (list.length !== nAnt) late($('#badge'), 'bump');
-  $('#build').disabled = !list.length;
+  $('#build').setAttribute('aria-disabled', !list.length);   // se ve apagado, pero al tocarlo explica qué falta
   if (tabNow === 'search') renderSearch(); else if (tabNow === 'list') renderList(); else renderMapTab(false);
 }
 let toastT, undo = null, barW = '0%';
@@ -612,7 +612,12 @@ function init(data){
   $('#tList').addEventListener('click', () => tab('list'));
   $('#tMap').addEventListener('click', () => tab('map'));
   $('#undo').addEventListener('click', () => { if (undo){ ({ list, qty, done } = undo); undo = null; sync(); } $('#toast').classList.remove('on'); });
-  $('#build').addEventListener('click', openRoute);
+  $('#build').addEventListener('click', () => {
+    if (list.length) return openRoute();
+    toast('Agregue al menos un producto para armar su ruta');
+    if (tabNow !== 'search') tab('search');
+    $('#q').focus();
+  });
   $('#back').addEventListener('click', () => { show('app'); tab('list'); sync(); if (G) G.activo(false); });
   $('#zoom').addEventListener('click', () => { follow = !follow; zoomIcon(); moveMap(); if (G) G.seguir(follow); });
   $('#b3d').addEventListener('click', () => verVista(!vista3d));

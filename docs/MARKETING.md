@@ -15,7 +15,8 @@ Pincart es una app para el celular que le muestra a la persona en qué pasillo e
 2. **Sepa dónde está:** la misma dirección aparece en la lista, el mapa y el recorrido.
 3. **Siga la ruta:** una parada a la vez. La guía se ve en 3D: "Usted está aquí", "Vaya aquí" y la cámara recorre el pasillo hasta el producto. También hay un plano 2D a un toque.
 4. **"No lo encontré":** el producto pasa al final y la ruta se recalcula.
-5. **Funciona sin señal:** después de la primera visita, la app y el mapa quedan guardados en el celular.
+5. **Funciona sin señal:** después de la primera visita, la app y el mapa quedan guardados en el celular. Si no hay conexión lo dice con discreción ("Sin conexión · usando datos guardados del 17/12") y sigue funcionando.
+6. **Letreros con código QR (demostración técnica):** al escanear el letrero de un pasillo con la cámara del celular, la app sabe dónde está la persona y arma la ruta desde ahí. Todavía no hay letreros instalados en ninguna tienda.
 
 ## Estado real (no exagerar)
 - Es una **demostración**. Las dos tiendas son **ficticias**: "Supermercado La Floresta" (Medellín, unos 3.500 m²) e "Hipermercado Gran Plaza" (Bogotá, unos 13.000 m²). Los productos, precios y planos son inventados.
@@ -34,7 +35,8 @@ Pincart es una app para el celular que le muestra a la persona en qué pasillo e
 - Nombres, logos o fotos de cadenas reales (Éxito, Jumbo, Olímpica, D1, Ara, Carulla, Makro u otras) ni dar a entender alianzas.
 - Porcentajes de ahorro de tiempo o dinero como si fueran medidos con personas reales.
 - "Gratis", "disponible en Google Play / App Store", "miles de usuarios" o cualquier dato que no exista todavía.
-- Que usa GPS o ubicación exacta: hoy la posición es la última parada confirmada (más adelante: código QR en los letreros y beacons).
+- Que usa GPS o ubicación exacta: la posición es la última parada confirmada o el último letrero QR escaneado. Los beacons son un plan, no una función.
+- Que ya hay letreros QR en tiendas: solo existe la función en la demo.
 
 ## A quién le habla
 - **Quien hace el mercado de la casa** (principal): 25 a 55 años, compra semanal o quincenal en supermercado grande, con el celular en una mano y el carrito en la otra. Quiere salir rápido y no olvidar nada.
