@@ -2,6 +2,13 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (madrugada): Ubicación por letreros QR
+- `web/ubicacion.js` (PincartUbicacion): cada letrero lleva un enlace `.../app/?tienda=<id>&aqui=<código>`. Códigos: `P3` (mitad del pasillo 3), `P3A` y `P3B` (sus puntas), `S<código de sección>` (el letrero cuelga frente a la sección, sobre el corredor más cercano).
+- Decisión: el QR es un **enlace normal** y no un código propio, porque la cámara de cualquier teléfono lo abre sin instalar nada, y dentro de la app el lector (pendiente) entrega el mismo texto. Así el QR sirve desde el primer día, con o sin la app.
+- La app: al abrir con `?aqui=` la bienvenida dice "Usted está en el pasillo 14" y la ruta arranca desde ahí. A mitad del recorrido, el evento `pincart:aqui` (para el lector y los beacons) rehace lo que falta desde ese punto con el aviso "Usted está en Panadería. Ruta recalculada desde aquí".
+- Pruebas: `tests/ubicacion.test.mjs` (8): un letrero por punta y por sección, todos a menos de 3 m de un corredor, la ruta sale del letrero y se rechazan códigos ajenos o dañados. En el navegador, sin errores.
+- Contratiempo: los letreros de sección caían dentro del área de la sección (su línea a-b es interna); la prueba lo detectó y se proyectan al corredor.
+
 ## 2026-12-17 (madrugada): Horizontal, "Vaya aquí" a la vista, iPhone y accesibilidad
 - Prueba de usuario en horizontal: `HORIZONTAL=1 node scripts/prueba-usuario.mjs <nombre>` acuesta los dos teléfonos. Sin errores. Arreglado: el distintivo de la bienvenida se estiraba a todo el ancho; en Buscar los resultados quedaban con ~80 px de alto (al escribir, las sugerencias ceden su lugar y la barra superior es más baja); la franja "Sin conexión" tiene su fila en la cuadrícula horizontal.
 - Hallazgo importante: al terminar el vuelo de la cámara, el letrero "Vaya aquí" quedaba por encima del cuadro, en vertical y en horizontal (se veían los haces pero no el letrero). Ahora el letrero va a 4,5 sobre la góndola (antes 7) y el vuelo termina mirando la parte alta de la góndola, así quedan juntos a la vista.

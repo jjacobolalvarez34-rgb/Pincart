@@ -109,6 +109,14 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | `.indice(url)`, `.tienda(url, id)` | Copia guardada primero; la red tiene `plazo` (0,8 s) y si no llega termina en segundo plano. Solo guarda lo válido y no más viejo |
 | `.estado()`, `.alCambiar(f)` | `{sinRed, fecha}` de la copia en uso; `avisoRed(e)` en app.js pinta `#sinRed` y `#wModo` |
 
+## Ubicación (web/ubicacion.js y app.js)
+
+| Nombre | Qué hace |
+| --- | --- |
+| `PincartUbicacion.crear(T)` | `desdeCodigo('P3A' \| 'P3' \| 'SPA')`, `desdeTexto(enlace o código)` (de otra tienda: `{otraTienda}`), `letreros()`, `entrada()` |
+| `ubicarAlAbrir()` | Lee `?aqui=` del enlace del QR; la ruta arranca desde ahí (`openRoute`) |
+| `reubicar(pos)`, evento `pincart:aqui` | A mitad del recorrido rehace lo que falta desde el letrero leído y lo avisa |
+
 ## Animación de respuesta
 
 | Nombre | Qué hace |

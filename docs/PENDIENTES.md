@@ -26,13 +26,16 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 
 ## Próximo
 - [ ] Primer build Android (cuando esté el JDK 21): `pwsh -File scripts/build.ps1 -Modo debug` y anotar la ruta del APK.
-- [ ] Escanear el QR de los letreros de pasillo (evaluar `@capacitor/barcode-scanner`). Al escanear, "Usted está aquí" pasa a ese letrero.
-- [ ] Accesibilidad: el recorrido se puede seguir solo con lector de pantalla (cada parada se lee como texto), foco visible, contraste AA.
-- [ ] Capa `web/ubicacion.js` con tres fuentes: simulada, QR y beacons (Eddystone, que sirve en Android e iPhone).
+- [ ] Lector de QR dentro de la app (evaluar `@capacitor/barcode-scanner`): entrega el texto al evento `pincart:aqui`. Hoy el QR ya funciona con la cámara normal del teléfono.
+- [ ] Hoja imprimible de letreros con su QR por tienda (`UB.letreros()`), para la prueba en un local.
+- [ ] Accesibilidad, segunda vuelta: recorrer todo el flujo con TalkBack y VoiceOver reales cuando haya build nativo.
+- [ ] Beacons Eddystone en `web/ubicacion.js` (plugin `@capacitor-community/bluetooth-le`, Android e iPhone): necesita el build nativo y beacons de prueba.
 
 ## Bloqueadas
 
 ## Hecho
+- [x] Ubicación por letreros QR (`web/ubicacion.js`, `?aqui=P3A`) y recálculo a mitad del recorrido.
+- [x] Accesibilidad, primera vuelta: contraste AA, mapa y 3D leídos como el paso actual, barra de avance como `progressbar`.
 - [x] `docs/IOS.md`: pasos en el Mac, permisos de `Info.plist` en español y reglas de la App Store que nos tocan (Apple obligatorio si hay Google; borrar la cuenta desde la app).
 - [x] Prueba de usuario en horizontal (`HORIZONTAL=1`) y sin red (`prueba-sitio.mjs` exige el aviso).
 - [x] Datos sin internet (`web/datos.js`, IndexedDB) con aviso discreto "Sin conexión · usando datos guardados del DD/MM".

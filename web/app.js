@@ -389,11 +389,35 @@ function notFound(i){
 }
 function zoomIcon(){ const z = $('#zoom'), t = follow ? 'Ver toda la tienda' : 'Seguir mi paso'; z.innerHTML = follow ? I.expand : I.follow; z.setAttribute('aria-label', t); z.title = t; }
 
+/* ---------- Ubicación (web/ubicacion.js) ---------- */
+// aqui: el último letrero leído (QR del pasillo o, más adelante, un beacon). La ruta arranca desde ahí y no desde la entrada.
+let UB = null, aqui = null;
+function ubicarAlAbrir(){
+  UB = PincartUbicacion.crear(T);
+  const c = new URLSearchParams(location.search).get('aqui');
+  aqui = c ? UB.desdeCodigo(c) : null;
+}
+// Lo llama el lector de QR o los beacons a mitad de camino: rehace lo que falta desde ese punto.
+function reubicar(pos){
+  if (!pos || pos.otraTienda) return false;
+  aqui = pos; avisoRed(DATOS.estado());
+  if (!$('#route').classList.contains('on') || !R || s < 0 || s >= R.steps.length) return true;
+  const pend = R.steps.slice(s).flatMap(x => x.items).filter(x => x.st === 'pend');
+  const pl = plan(pend.filter(x => !x.tail).map(x => x.id), pos, pend.filter(x => x.tail).map(x => x.id)), nx = toSteps(pl);
+  const hechos = R.steps[s].items.filter(x => x.st !== 'pend');
+  const antes = R.steps.slice(0, s).concat(hechos.length ? [{ ...R.steps[s], items: hechos }] : []);
+  R.steps = antes.concat(nx.steps); R.final = nx.final; s = antes.length;
+  R.notice = `Usted está en ${pos.etiqueta}. Ruta recalculada desde aquí: faltan ${m(remaining())}.`;
+  drawRoute(); renderCard(); moveMap(); say(R.notice);
+  return true;
+}
+addEventListener('pincart:aqui', e => reubicar(UB && UB.desdeTexto(e.detail)));
+
 /* ---------- Vistas ---------- */
 function show(v){ for (const x of document.querySelectorAll('.view')) x.classList.toggle('on', x.id === v); }
 function openRoute(){
   const ids = list.filter(id => !done.has(id)).length ? list.filter(id => !done.has(id)) : list;
-  const pl = plan(ids, T.entrada), st = toSteps(pl);
+  const pl = plan(ids, aqui || T.entrada), st = toSteps(pl);
   R = { ...st, total: pl.total, nn: pl.nn, naive: pl.naive, notice: '' };
   s = -1; follow = true; sheetState = 'peek'; $('#route').classList.remove('solo'); hideIcon();
   show('route');
@@ -555,6 +579,7 @@ addEventListener('pincart:atras', e => {
 function init(data){
   D = data; T = D.tienda; for (const p of D.productos) P[p.id] = p;
   MR = PincartMotor(T, P);
+  ubicarAlAbrir();
   $('#boot').textContent = '';
   const sv = store.get(); list = (sv.list || []).filter(id => P[id]); qty = sv.qty || {}; done = new Set((sv.done || []).filter(id => list.includes(id)));
   for (const b of ['#brandW', '#brandA']) $(b).innerHTML = `${I.logo}Pincart`;
@@ -623,7 +648,7 @@ function avisoRed(e){
   const f = e.fecha ? new Date(e.fecha) : null, dd = f ? String(f.getDate()).padStart(2, '0') + '/' + String(f.getMonth() + 1).padStart(2, '0') : '';
   const txt = dd ? 'Sin conexión · usando datos guardados del ' + dd : 'Sin conexión · usando los datos guardados';
   const b = $('#sinRed'); if (b){ b.querySelector('span').textContent = txt; b.hidden = !e.sinRed; }
-  const w = $('#wModo'); if (w){ w.textContent = e.sinRed ? txt : 'Modo tienda activo'; w.parentNode.classList.toggle('off', e.sinRed); }
+  const w = $('#wModo'); if (w){ w.textContent = e.sinRed ? txt : aqui ? 'Usted está en ' + aqui.etiqueta.replace(/^Pasillo/, 'el pasillo') : 'Modo tienda activo'; w.parentNode.classList.toggle('off', e.sinRed); }
 }
 DATOS.alCambiar(avisoRed);
 DATOS.indice('tiendas/index.json').then(ix => {

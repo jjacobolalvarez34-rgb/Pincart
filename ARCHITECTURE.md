@@ -27,6 +27,7 @@ pincart/
 │  ├─ colores.js, iconos.js  Colores por tipo de producto e íconos Lucide (compartidos con la landing)
 │  ├─ cuenta.js           Interfaz de cuentas (sin servidor todavía)
 │  ├─ datos.js            Datos sin internet: copia en IndexedDB y red en segundo plano
+│  ├─ ubicacion.js        Dónde está la persona: letreros QR (?aqui=P3A), entrada; beacons después
 │  ├─ nativo.js           Puente con Capacitor: barra de estado y botón Atrás
 │  ├─ sw.js, manifest.webmanifest, icono*  PWA: abre sin internet
 │  ├─ tiendas/            GENERADO por scripts/generar-tiendas.mjs: index.json y una tienda por archivo
