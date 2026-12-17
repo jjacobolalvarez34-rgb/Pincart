@@ -25,7 +25,6 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] Revisar cada mañana la rama `nocturno/...` si el modo nocturno corrió, y unirla a main si está bien.
 
 ## Próximo
-- [ ] Documentación: `docs/DISENO.md` (proceso y catálogo de colores por tipo), `ARCHITECTURE.md`, `docs/METODOS.md` (motor-ruta, tienda-3d, cuenta, nativo) y `docs/REFERENCIAS.md` (three empaquetado, Lucide, fuente local).
 - [ ] Capa sin internet `web/datos.js`: copia guardada por tienda en IndexedDB, actualización en segundo plano solo si `version` es mayor y pasa la validación. Pruebas con `fetch` simulado.
 - [ ] Indicador discreto: "Sin conexión · usando datos guardados del DD/MM". Nunca bloquea el uso.
 - [ ] Primer build Android (cuando esté el JDK 21): `pwsh -File scripts/build.ps1 -Modo debug` y anotar la ruta del APK.
@@ -38,6 +37,7 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 ## Bloqueadas
 
 ## Hecho
+- [x] Documentación al día: ARCHITECTURE, METODOS, REFERENCIAS y DISENO (proceso, movimiento y colores por tipo).
 - [x] Base de datos SQLite / D1 con semilla y exportación verificada (`scripts/base-datos.mjs`).
 - [x] `docs/MARKETING.md` para el agente de marketing.
 - [x] Landing con la tienda en 3D, sitio listo para Cloudflare Pages o Vercel (`node scripts/sitio.mjs`), PWA que abre sin internet.

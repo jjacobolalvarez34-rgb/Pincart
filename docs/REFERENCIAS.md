@@ -27,6 +27,16 @@ Patrón que se copia: la app cambia al entrar a la tienda; cada producto tiene u
 
 ## Licencias de recursos
 
-- Íconos de producto: Lucide (licencia ISC), copiados en `ICONS` de web/app.js.
-- Fuente Instrument Sans: Google Fonts (OFL).
-- three.js r128 (MIT), cargado desde cdnjs.
+- Íconos de producto: Lucide (licencia ISC), copiados en `web/iconos.js` desde lucide-static.
+- Fuente Instrument Sans (OFL): `web/fonts/instrument-sans-latin.woff2` con su `OFL.txt`. Va dentro del proyecto para que funcione sin internet.
+- three.js 0.187 (MIT): `web/vendor/three-pincart.min.js` con su licencia. Es un paquete recortado (esbuild, IIFE con el global `THREE`) que trae solo las clases de `scripts/three/entrada.mjs`. Para agregar una clase: editar la entrada y correr `pwsh -File scripts/empaquetar-three.ps1` (instala three y esbuild en `D:\dev-cache\tmp\three` y lo borra al terminar). La prueba `sin-internet` falla si la app usa una clase que el paquete no trae.
+
+## 3D y guía
+
+- Lo aprendido de Antesala (`D:\Repositorios\Antesala`, solo lectura): liberar todo al cerrar, ResizeObserver, pérdida de contexto WebGL, resolución hasta 1,5x.
+- Lente de 62° durante el recorrido y 40° en vistas desde arriba: con 40° en un celular vertical el recorrido se ve como por un tubo.
+- Letreros que guían con tamaño fijo en pantalla (`sizeAttenuation: false`), para que se lean de cerca y de lejos.
+
+## Capacitor
+
+- Capacitor 7 (Node 20+). El 8 pide Node 24. Android necesita JDK 21 y el SDK en `D:\Android\sdk`.

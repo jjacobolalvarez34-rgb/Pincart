@@ -1,4 +1,4 @@
-# Diccionario de métodos (web/app.js)
+# Diccionario de métodos (web/)
 
 Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez de leer el archivo completo. Las secciones del archivo están marcadas con `/* ---------- Sección ---------- */`.
 
@@ -10,9 +10,11 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | `list`, `qty`, `done` | Ids en la lista (en orden), cantidad por id y `Set` de marcados |
 | `R`, `s` | Ruta activa (`{steps, final, total, nn, naive, notice}`) e índice de la parada actual (-1 = resumen, `steps.length` = cajas) |
 | `sel`, `tabNow`, `sortBy`, `follow` | Producto elegido en el mapa, pestaña actual, orden de la lista y si la cámara sigue al recorrido |
-| `store.get()` / `store.set()` | Lee y guarda `{list, qty, done}` en localStorage (`pincart-list`) |
+| `store.get()` / `store.set()` | Lee y guarda `{list, qty, done}` en localStorage (`pincart-list:<tienda>`) |
+| `TIENDAS`, `MR` | Índice de tiendas y el motor de ruta de la tienda actual (`PincartMotor(T, P)`) |
+| `G`, `vista3d` | Guía 3D abierta (o `null`) y si el recorrido se ve en 3D |
 
-## Motor de ruta (sección "Grafo de pasillos")
+## Motor de ruta (web/motor-ruta.js: `PincartMotor(T, P)`)
 
 | Función | Firma | Qué hace |
 | --- | --- | --- |
@@ -30,15 +32,18 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | --- | --- |
 | `tramo(p)` | Letra A–D según la posición dentro del pasillo o la sección (A = lado de la entrada) |
 | `addr(p)`, `addrSm(p)`, `addrText(p)` | Insignia grande, insignia pequeña y texto ("Pasillo 3, tramo B") |
-| `thumb(p, size)` | Miniatura: `p.imagen` si existe; si no, el ícono de `ICONS[p.icono]` sobre el color de `DEPT` |
+| `thumb(p, size)` | Miniatura: `p.imagen` si existe; si no, el ícono (`web/iconos.js`) sobre el color de su tipo (`tono(p.tipo)`, `web/colores.js`) |
+| `secOf(id)`, `aisleOf(n)`, `code(id)` | Sección, pasillo y código corto de una ubicación |
 | `groups(items)` | Agrupa por pasillo o sección en el orden de la tienda |
 
 ## Mapa
 
 | Función | Qué hace |
 | --- | --- |
-| `mapSVG()` | Dibuja piso, secciones, góndolas, letreros de pasillo, cajas y entrada (sin marcadores) |
-| `MapView(el)` | Controlador de un mapa: `draw(inner)`, `move(viewBox)` con resorte, `around(puntos)`, `all()`, `set()`. Mantiene `--k` para que los marcadores conserven su tamaño |
+| `mapSVG()` | Dibuja piso, secciones, góndolas (con el color de su pasillo, `tipoGondola`), letreros de pasillo, cajas y entrada |
+| `fitTags(svg, k)` | Encoge u oculta los rótulos de sección que no caben a ese zoom |
+| `globo(x, y, texto, cls)` | Globo de tamaño fijo ("Usted está aquí", "Vaya aquí") |
+| `MapView(el, top)` | Controlador de un mapa: `draw(inner)`, `move(viewBox)` con resorte, `around(puntos)`, `all()`, `set()`, `margen(px)` (espacio de arriba tapado por botones). Mantiene `--k` para que los marcadores conserven su tamaño |
 | `at(x, y, z)` | `style` para posicionar un marcador sin que crezca con el zoom |
 | `pin(p, cls)` | Pin de producto (pestaña Mapa) |
 | `heroMap()` | Plano animado de la bienvenida |
@@ -66,15 +71,35 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | `drawRoute()`, `moveMap()` | Dibujan la ruta y los marcadores, y mueven la cámara a la parada actual |
 | `renderCard()`, `renderStops()`, `renderPill()` | Tarjeta de la parada, directorio de paradas y barra de "Solo mapa" |
 
-## Panel inferior y 3D
+## Panel inferior
 
 | Función | Qué hace |
 | --- | --- |
 | `setSheet(estado)` | `'open'`, `'peek'` o `'hidden'` con resorte; en horizontal es un panel lateral |
 | `layoutSheet()`, `bindSheet()` | Recolocar sin animación y gestos de arrastre (velocidad, proyección y resistencia al pasar el límite) |
 | `spring(from, to, opts, onFrame)` | Resorte genérico (amortiguación y respuesta). Devuelve una función para cancelarlo |
-| `open3D()`, `build3D()` | Vista 3D con three.js r128 (se carga desde cdnjs) |
+
+## Guía en 3D (app.js) y web/tienda-3d.js
+
+| Nombre | Qué hace |
+| --- | --- |
+| `abrir3D()` | Carga three.js y tienda-3d.js la primera vez y crea `G` (promesa) |
+| `verVista(en3d)`, `pintarVista()` | Cambian entre 3D y plano (botón `#b3d`), recuerdan la elección y pausan el 3D si no se ve |
+| `PincartTienda3D(THREE, host, T, opts)` | Construye la tienda. `opts`: `tono`, `productos`, `alMover` (la persona movió la cámara), `arriba` (px tapados arriba), `rueda` (zoom con rueda, por defecto sí) |
+| `G.ruta(R, s)` | Dibuja la ruta, la persona, los haces de luz y "Vaya aquí"; si cambió la parada, la cámara recorre el camino |
+| `G.seguir(v)`, `G.vista()` | Cámara detrás de la persona (repite el recorrido) o vista de toda la tienda |
+| `G.activo(v)` | Pausa o reanuda el dibujo |
+| `G.estado()` | Para pruebas: si hay recorrido, posición de la cámara y destino |
+| `G.destruir()` | Libera geometrías, texturas y el contexto WebGL |
+
+## Cuenta y nativo
+
+| Nombre | Qué hace |
+| --- | --- |
+| `PincartCuenta` (web/cuenta.js) | `conProveedor`, `pedirCodigo`, `verificar`, `actual`, `salir`. Hoy responden `{ok:false, motivo:'pronto'}` |
+| `abrirCuenta()`, `cerrarCuenta()`, `bindCuenta()` | Pantalla `#cuenta`: Google, Apple o correo con código; nunca obligatoria |
+| evento `pincart:atras` | Lo dispara web/nativo.js con el botón Atrás de Android; app.js retrocede o deja salir |
 
 ## Arranque
 
-`init(data)` carga los datos, restaura el estado, crea los dos `MapView` (`AM` para la pestaña Mapa y `RM` para el recorrido) y conecta todos los eventos.
+`elegirTienda(lista)` decide la tienda (`?tienda=`, la última usada o la primera); `init(data)` carga sus datos, crea el motor de ruta, restaura el estado, crea los dos `MapView` (`AM` para la pestaña Mapa y `RM` para el recorrido) y conecta todos los eventos. En la web publicada registra `sw.js`.
