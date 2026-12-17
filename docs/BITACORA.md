@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-16 (noche): Herramientas, modo nocturno, sin internet y primera pasada de diseño
+- **Fuera del proyecto:** PowerShell 7.7.1 portable en `D:\Herramientas\PowerShell-7` (hash verificado contra el oficial) y agregado al PATH del usuario. Playwright en `D:\dev-cache\playwright-runner` y Chromium en `D:\dev-cache\playwright`. Antesala solo se leyó (sin cambios).
+- Scripts validados en Windows: prevuelo 0 fallas. `comun.ps1` busca el keystore también en `D:\Repositorios` (el proyecto no está en `D:\repos`) y ya no usa "el único keystore que encuentre" (podría ser de otro proyecto).
+- Modo nocturno: alarmas cada 15 min (salud del PC, avance, bitácora), tokens a las 03:40/03:45/03:50 cada 5 h, nunca se rinde, diagnóstico y "Bloqueadas" si una tarea no avanza. **Contratiempo:** las ventanas de 5 h se corrían de día (24 no es múltiplo de 5); se ancla a la hora más cercana al inicio.
+- Sin internet: fuente Instrument Sans y three.js 0.187 (recortado a lo que se usa, 563 KB) dentro de `web/`. Prueba nueva `tests/sin-internet.test.mjs`.
+- 3D con lo aprendido de Antesala: libera memoria al cerrar, se adapta al girar, aguanta pérdida de WebGL, zoom con dos dedos, se oculta con ahorro de datos.
+- Diseño (prueba de usuario en Android 360 y iPhone 390): todo lo táctil a 44 px, casilla de 28 px con área de 44, cantidad en verde claro, letra del tramo legible, logo P (quedaba la F de Free Market), resumen sin cuadrícula de cifras y con el ahorro destacado, mapa que no queda bajo los botones, letreros de pasillo en los dos extremos. Carga en Android lento: ~0,9 s, 9 toques para el flujo completo, 0 errores.
+- **Contratiempo:** el hook bloquea C:, así que no se pudo usar la búsqueda de la guía de diseño (vive en C:) ni guardar memoria de Claude; las reglas de Jacobo quedaron en CLAUDE.md.
+
 ## 2026-12-16: Nombre
 - La app pasa a llamarse **Pincart** (antes Free Market, que es la traducción literal de Mercado Libre). Se descartó "Pincard" porque ya existe Pincard SAS en Colombia. Carpeta `D:\repos\pincart`, identificador `co.pincart.app`, clave de almacenamiento `pincart-list`.
 

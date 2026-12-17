@@ -1,0 +1,32 @@
+// La app tiene que funcionar sin internet: nada de la web se carga desde otro servidor,
+// y el three.js empaquetado trae todas las clases que usa la vista 3D.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import vm from 'node:vm';
+
+const web = f => new URL(`../web/${f}`, import.meta.url);
+const leer = f => readFileSync(web(f), 'utf8');
+
+test('index.html y app.js no cargan nada de internet (fuentes, scripts, estilos)', () => {
+  for (const f of ['index.html', 'app.js']) {
+    const sinComentarios = leer(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const externas = [...sinComentarios.matchAll(/(?:src|href)\s*=\s*["'`](https?:)?\/\/[^"'`]+|url\(\s*["']?(https?:)?\/\/[^)]+\)|\.src\s*=\s*["'`]https?:\/\/[^"'`]+/g)].map(m => m[0]);
+    assert.deepEqual(externas, [], `${f} carga recursos de internet`);
+  }
+});
+
+test('la fuente y three.js están dentro del proyecto, con su licencia', () => {
+  for (const f of ['fonts/instrument-sans-latin.woff2', 'fonts/OFL.txt', 'vendor/three-pincart.min.js', 'vendor/three-LICENSE.txt'])
+    assert.ok(existsSync(web(f)), `falta web/${f}`);
+});
+
+test('vendor/three-pincart.min.js trae todas las clases que usa app.js', () => {
+  const ctx = { self: {}, window: {} };
+  vm.createContext(ctx);
+  vm.runInContext(leer('vendor/three-pincart.min.js') + ';this.T = THREE;', ctx);
+  const usadas = [...new Set([...leer('app.js').matchAll(/\bTH\.([A-Z]\w+)/g)].map(m => m[1]))];
+  assert.ok(usadas.length > 5, 'no se encontraron usos de TH. en app.js');
+  const faltan = usadas.filter(k => typeof ctx.T[k] !== 'function');
+  assert.deepEqual(faltan, [], 'agregue estas clases a la entrada del paquete (ver docs/REFERENCIAS.md)');
+});

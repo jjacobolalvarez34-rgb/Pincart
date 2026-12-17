@@ -6,10 +6,10 @@
 <title>Pincart</title>
 <meta name="claude:search" content="Prototipo web móvil de modo tienda para un supermercado, al estilo de las apps de Target y Walmart. La persona busca productos con su pasillo y tramo, arma su lista con cantidades y total, ve todo en el mapa de la tienda y sigue la ruta más corta parada por parada. Diseño blanco con verde, listas limpias y mapa por departamentos.">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fuente local (OFL, ver fonts/OFL.txt): la app funciona sin internet. Fuente variable, pesos 400 a 700. */
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-latin.woff2) format("woff2")}
 /* Pincart — modo tienda
    Color: blanco · verde #0E6B43 (marca, acción) · tinta #17201B · gris texto #5E6862 · divisor #E4E8E5 · fondo de grupo #F5F7F6
    Mapa por departamento: frutas #DFF0D6 · carnes #F7E0DC · lácteos #DCEAF6 · panadería #F6EAD3
@@ -43,8 +43,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .th img{width:100%;height:100%;object-fit:cover}
 .th.s{width:40px;height:40px;border-radius:9px}.th.s svg{width:22px;height:22px}
 .th.l{width:56px;height:56px;border-radius:12px}.th.l svg{width:30px;height:30px}
-.addr.sm{font-style:normal;min-width:0;padding:2px 5px;border-radius:5px;font-size:12px;vertical-align:1px;margin-right:6px}
-.addr.sm small{font-size:10px;margin-left:3px;padding-left:3px}
+.addr.sm{font-style:normal;min-width:0;padding:2px 6px;border-radius:5px;font-size:13px;vertical-align:1px;margin-right:6px}
+.addr.sm small{font-size:12px;margin-left:3px;padding-left:3px}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -71,8 +71,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 <section id="welcome" class="view">
   <div class="brand" id="brandW"></div>
   <span class="store"><i></i>Modo tienda activo</span>
-  <h1>Bienvenido a Supermercado Demo</h1>
-  <p>Busque sus productos, vea en qué pasillo están y siga la ruta más corta hasta las cajas.</p>
+  <h1>Haga su mercado sin dar vueltas</h1>
+  <p>Busque sus productos en Supermercado Demo, vea en qué pasillo están y siga la ruta más corta hasta las cajas.</p>
   <div class="hero" id="heroMap" aria-hidden="true"></div>
   <ol class="how"><li><b>1</b>Arme su lista</li><li><b>2</b>Vea cada producto en el mapa</li><li><b>3</b>Siga la ruta más corta</li></ol>
   <button class="btn w" id="go">Empezar</button>
@@ -90,24 +90,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .search{position:relative;display:block}
 .search .ic{position:absolute;left:12px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--mut)}
 .search input{width:100%;height:46px;border:0;border-radius:10px;background:var(--band);padding:0 var(--s4) 0 42px;font:400 16px var(--f);color:var(--ink);outline:none;-webkit-appearance:none}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;width:44px;height:44px;margin-right:-12px;cursor:pointer;background:center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6862' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
 .search input:focus{box-shadow:inset 0 0 0 1.5px var(--g);background:#fff}
 .sugg{display:flex;gap:var(--s2);overflow-x:auto;padding:0 var(--s4) var(--s3);scrollbar-width:none}
 .sugg::-webkit-scrollbar{display:none}
-.sugg button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500}
+.sugg button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500}
 .gh{position:sticky;top:70px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:8px var(--s4);background:var(--band);font-size:13px;font-weight:600;color:var(--mut);scroll-margin-top:70px}
 .gh b{color:var(--ink)}
 .rows{list-style:none;margin:0;padding:0}
 .row{display:flex;align-items:center;gap:var(--s3);padding:10px var(--s4);border-bottom:1px solid var(--line);min-height:68px}
-.row .t{flex:1;display:grid;gap:1px;text-align:left}
+.row .t{flex:1;display:grid;gap:1px;text-align:left;min-height:44px;align-content:center}
 .row .t b{font-weight:500;line-height:1.3}
 .row .t span{font-size:13px;color:var(--mut);display:flex;align-items:center}
 .row.done .t b{color:var(--mut);text-decoration:line-through}
-.add{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--g);color:var(--g)}
+.add{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--g);color:var(--g)}
 .add:active{transform:scale(.92)}
 .add svg,.qty svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.qty{flex:none;display:flex;align-items:center;border-radius:999px;background:var(--g);color:#fff}
-.qty button{width:34px;height:36px;display:grid;place-items:center}
-.qty output{min-width:18px;text-align:center;font-weight:600;font-size:15px}
+.qty{flex:none;display:flex;align-items:center;border-radius:999px;background:var(--gl);color:var(--g)}
+.qty button{width:44px;height:44px;display:grid;place-items:center;border-radius:999px}
+.qty button:active{background:#D3E9DC}
+.qty output{min-width:20px;text-align:center;font-weight:700;font-size:16px;color:var(--ink)}
 .saved{display:grid;gap:0;margin:0 0 var(--s2)}
 .saved button{display:flex;align-items:center;gap:var(--s3);padding:12px var(--s4);border-bottom:1px solid var(--line);text-align:left}
 .saved .t{flex:1;display:grid}
@@ -118,11 +120,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .lh p{margin:2px 0 0;font-size:13px;color:var(--mut)}
 .lh>div:first-child{flex:1}
 .sort{flex:none;display:flex;padding:3px;border-radius:9px;background:var(--band)}
-.sort button{white-space:nowrap;min-height:34px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:600;color:var(--mut)}
+.sort button{white-space:nowrap;min-height:44px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:600;color:var(--mut)}
 .sort button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.chk{flex:none;width:26px;height:26px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #AEB7B2;display:grid;place-items:center}
-.chk svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.done .chk{background:var(--g);box-shadow:none}
+.chk{flex:none;position:relative;width:44px;height:44px;margin:-8px;display:grid;place-items:center}
+.chk::before{content:"";position:absolute;inset:8px;border-radius:8px;box-shadow:inset 0 0 0 1.5px #AEB7B2;background:#fff;transition:background .12s}
+.chk svg{position:relative;width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.done .chk::before,.chk[aria-pressed=true]::before{background:var(--g);box-shadow:none}
+.chk:disabled::before{background:var(--band)}
 .foot{flex:none;display:flex;align-items:center;gap:var(--s4);padding:10px var(--s4);border-top:1px solid var(--line);background:#fff}
 .foot p{margin:0;flex:none;font-size:13px;color:var(--mut);line-height:1.2}
 .foot p b{display:block;font-size:20px;color:var(--ink);font-weight:700}
@@ -133,7 +137,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:#fff;padding-bottom:var(--safe-b)}
 .tabs button{display:grid;justify-items:center;gap:2px;padding:8px 0 6px;font-size:12px;font-weight:600;color:var(--mut);position:relative}
 .tabs button[aria-selected=true]{color:var(--g)}
-.tabs .n{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--g);color:#fff;font-size:11px;line-height:18px}
+.tabs .n{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--g);color:#fff;font-size:12px;line-height:18px}
 #mapA{position:absolute;inset:0}
 #mapA svg,#map svg{width:100%;height:100%;display:block}
 .pcard .th{margin-right:2px}
@@ -143,13 +147,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .toast{position:fixed;left:var(--s3);right:var(--s3);bottom:calc(150px + var(--safe-b));z-index:20;max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:6px 6px 6px var(--s4);min-height:50px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;transform:translateY(10px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .toast.on{transform:none;opacity:1;pointer-events:auto}
 .toast span{flex:1}
-.toast button{flex:none;min-height:40px;padding:0 12px;font-weight:600;color:var(--lime)}
+.toast button{flex:none;min-height:44px;padding:0 12px;font-weight:600;color:var(--lime)}
 /* mapa compartido */
 .floor{fill:#F7F8F7;stroke:#B9C2BC;stroke-width:.6}
 .sec{stroke:none}.sec.frutas{fill:#DFF0D6}.sec.carnes{fill:#F7E0DC}.sec.lacteos{fill:#DCEAF6}.sec.panaderia{fill:#F6EAD3}
 .gon{fill:#DCE1DD}
-.lbl{font:600 2.2px var(--f);fill:#56605A}
-.anum{fill:#3A433E}.anum+text{font:700 2.5px var(--f);fill:#fff}
+.lbl{font:600 3px var(--f);fill:#46504A}
+.anum{fill:#3A433E}.anum+text{font:700 3.3px var(--f);fill:#fff}
 .caja{fill:#CDD4CF}.door{stroke:#F7F8F7;stroke-width:1.2}
 .mk{transform-box:view-box;transform-origin:0 0}
 .pin path{fill:var(--g);stroke:#fff;stroke-width:2}
@@ -229,19 +233,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .pick{display:flex;align-items:center;gap:var(--s3);padding:8px var(--s4);border-top:1px solid var(--line);min-height:58px}
 .pick .t{flex:1;display:grid;gap:2px}
 .pick b{font-weight:500}
-.pick .sd{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.pick .sd{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);white-space:nowrap}
 .pick .sd svg{width:16px;height:16px;fill:none;stroke:var(--g);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pick .sd strong{color:var(--ink);font-weight:600}
 .pick.done b{color:var(--mut);text-decoration:line-through}
 .pick.skip b{color:var(--mut)}
-.nf{flex:none;min-height:40px;padding:0 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.nf{flex:none;min-height:44px;max-width:80px;padding:0 6px;font-size:14px;line-height:1.15;text-align:center;font-weight:600;color:var(--mut)}
 .acts{display:flex;gap:var(--s2);padding:var(--s3) var(--s4) var(--s4)}
 .acts .btn{flex:1}.acts .btn.sec{flex:none}
 .notice{margin:0 var(--s4) var(--s3);padding:10px 12px;border-radius:10px;background:var(--gl);font-size:14px;color:var(--g2)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:var(--s3) var(--s4);border-radius:12px;overflow:hidden;background:var(--line)}
-.stats div{background:#fff;padding:10px 8px}
-.stats b{display:block;font-size:21px;font-weight:700}
-.stats span{font-size:12px;color:var(--mut)}
+.facts{margin:6px var(--s4) 0;font-size:15px;color:var(--ink);font-weight:500}
+.facts span{color:var(--mut);padding:0 6px}
+.gain{display:flex;align-items:center;gap:10px;margin:var(--s3) var(--s4) 0;padding:10px 12px;border-radius:10px;background:var(--gl);color:var(--g);font-size:14px;font-weight:500;line-height:1.35}
+.gain svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gain b{font-weight:700}
 .sum{padding:0 var(--s4)}
 .sum h2{font-size:22px}
 .sum p{margin:4px 0 0;font-size:14px;color:var(--mut)}

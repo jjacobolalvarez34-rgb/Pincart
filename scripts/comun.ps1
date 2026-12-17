@@ -2,6 +2,9 @@
 # Fija TEMP y cachés en D:, prepara logs y aborta si el proyecto no está en D:.
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'FALLA  Usa PowerShell 7 (pwsh), no Windows PowerShell 5.' -ForegroundColor Red; exit 11 }
+# Tildes y eñes bien en la consola y en los logs
+try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch {}
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
 $script:Raiz   = Split-Path -Parent $PSScriptRoot
 $script:Fallas = 0
 $script:Avisos = 0
@@ -33,14 +36,16 @@ function Aviso($m) { Write-Host "AVISO  $m" -ForegroundColor Yellow; $script:Avi
 function Falla($m) { Write-Host "FALLA  $m" -ForegroundColor Red;    $script:Fallas++ }
 function Titulo($m){ Write-Host "`n== $m ==" -ForegroundColor Cyan }
 
-# Busca el keystore "mamutherd" en D:\repos (o usa FM_KEYSTORE si está definida).
+# Busca el keystore "mamutherd" en D:\repos y D:\Repositorios (o usa FM_KEYSTORE si está definida).
 function Buscar-Keystore {
   if ($env:FM_KEYSTORE -and (Test-Path $env:FM_KEYSTORE)) { return (Get-Item $env:FM_KEYSTORE) }
-  $todos = Get-ChildItem -Path 'D:\repos' -Recurse -Depth 6 -File -Include '*.jks','*.keystore' -ErrorAction SilentlyContinue |
+  $raices = @('D:\repos', 'D:\Repositorios') | Where-Object { Test-Path $_ }
+  if (-not $raices) { return $null }
+  $todos = Get-ChildItem -Path $raices -Recurse -Depth 6 -File -Include '*.jks','*.keystore' -ErrorAction SilentlyContinue |
            Where-Object { $_.FullName -notmatch '\\(node_modules|build|\.gradle)\\' }
   $mamut = $todos | Where-Object { $_.Name -match 'mamutherd' }
   if ($mamut) { return ($mamut | Sort-Object LastWriteTime -Descending | Select-Object -First 1) }
-  if (($todos | Measure-Object).Count -eq 1) { return $todos[0] }
+  # Sin comodín: en D:\Repositorios hay otros proyectos y nunca se firma con la llave de otro por accidente.
   return $null
 }
 

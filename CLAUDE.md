@@ -4,6 +4,17 @@ Guía de compras dentro de un supermercado: lista, mapa del local y la ruta más
 
 Proyecto en sociedad: la idea es del socio y Jacobo programa. Cada quien trabaja en su rama; a `main` solo llega lo revisado.
 
+## Cómo trabajar con Jacobo (indicado por él, 2026-12-16)
+
+- **En el chat, de tú** y en lenguaje normal. (La app sigue tratando de usted a sus usuarios.)
+- **Autonomía:** decide y avanza sin pedir permiso para cada cosa. Lo que no puedas elegir tú (gustos, cuentas, dinero, socio) va a "Para decidir" en `docs/PENDIENTES.md`; él lo elige al día siguiente.
+- **Anota todo:** cada cosa hecha, cada contratiempo y cada decisión con su motivo, en `docs/BITACORA.md`.
+- **Disco D siempre.** La única prohibición extra: **no toques otros proyectos** (puedes leerlos como referencia, sin cambiarlos). Si tocas algo fuera de esta carpeta (programas, PATH, cachés), anótalo en la bitácora con la ruta exacta.
+- **Piensa siempre en la prueba de usuario:** celular primero (360 px), rápido, intuitivo, una mano. Antes de dar por bueno un cambio visual corre `pwsh -File scripts/prueba-usuario.ps1 -Nombre <algo>` y mira las capturas en `logs/diseno/`.
+- **Diseño profesional, que no parezca hecho por IA:** proceso de diseño antes de construir (ver `docs/DISENO.md`); nada de cuadrículas de cifras, degradados, emojis ni textos de relleno.
+- **Optimizado sin perder recursos:** cargar poco y rápido, pero sin quitar lo que la persona necesita.
+- **Tokens:** se reinician a las 03:40 (ventanas de 5 h). El modo nocturno revisa a las 03:40, 03:45 y 03:50, y cada 15 min revisa la salud del PC y el avance. Si se acaban, espera y sigue: no se rinde.
+
 ## Reglas que no se rompen
 
 1. **Solo disco D.** Todo se lee, escribe, instala y compila en `D:\`. Nunca en `C:\`, ni en `%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `~` ni `/c/`. Las cachés ya apuntan a `D:\dev-cache` (ver `.claude/settings.json`). Si una herramienta insiste en usar C:, detente, anótalo en `docs/PENDIENTES.md` y sigue con otra tarea. Un hook bloquea las rutas de C:.

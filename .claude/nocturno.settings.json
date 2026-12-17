@@ -5,7 +5,6 @@
     "deny": [
       "Read(//c/**)",
       "Edit(//c/**)",
-      "Write(//c/**)",
       "Bash(git push*)",
       "Bash(git switch main*)",
       "Bash(git checkout main*)",

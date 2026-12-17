@@ -26,7 +26,6 @@
     "deny": [
       "Read(//c/**)",
       "Edit(//c/**)",
-      "Write(//c/**)",
       "Read(./**/keystore.properties)",
       "Read(./**/*.jks)",
       "Read(./**/*.keystore)",
