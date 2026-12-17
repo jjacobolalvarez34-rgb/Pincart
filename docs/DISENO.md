@@ -87,3 +87,7 @@ Español de Colombia, tratando de usted y sin emojis. Las acciones conservan el 
 
 - Botones de entrar con **Apple** (negro #000, texto blanco) y **Google** (blanco con borde #747775 y la G de cuatro colores), por las guías de marca de cada uno. No se usan en ninguna otra parte.
 - Pantalla del lector: fondo #0B100D con velo, esquinas blancas y línea de barrido lima.
+
+
+## Opciones para elegir (2026-12-17)
+La lista de tiendas es la excepción a "sin tarjetas": panel gris () con filas blancas tocables y la actual en  con borde verde y chulito. Las acciones secundarias de la entrada (Ingresar, Cambiar de tienda) son , no enlaces de texto, para que se distingan del contenido.

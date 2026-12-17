@@ -9,6 +9,11 @@
 <link rel="icon" href="app/icono.svg" type="image/svg+xml">
 <link rel="preload" href="app/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="panel/panel.css">
+<!-- Lo de la portada se pide de una vez, en paralelo: datos de la tienda y la vista 3D -->
+<link rel="preload" href="app/tiendas/index.json" as="fetch" crossorigin>
+<link rel="preload" href="app/tiendas/la-floresta.json" as="fetch" crossorigin>
+<link rel="preload" href="app/vendor/three-pincart.min.js" as="script">
+<link rel="preload" href="app/tienda-3d.js" as="script">
 <style>
 @font-face{font-family:"Instrument Sans";src:url(app/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--ink:#17201B;--mut:#5E6862;--line:#E4E8E5;--band:#F5F7F6;--g:#0E6B43;--g2:#0B5A38;--gl:#E7F3EC;--lime:#9BE22D;--blue:#2B6FD6;--terra:#A4501E;--terral:#FBE8DA;
@@ -438,7 +443,7 @@ function mostrar(id){
   $('#escena').insertBefore(G.el, $('#escena').firstChild);
   $('#escena').classList.add('lista');
   G.ruta(R, -1); G.vista();
-  clearTimeout(reloj); reloj = setTimeout(siguiente, 2800);
+  clearTimeout(reloj); reloj = setTimeout(siguiente, 1600);
 }
 $('#otra').addEventListener('click', () => { auto = true; $('#otra').hidden = true; s = -1; siguiente(); });
 $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.id !== actual) mostrar(b.dataset.id); });
@@ -514,6 +519,8 @@ function muestraPanel(){
 new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting) && actual){ o.disconnect(); muestraPanel(); } }, { rootMargin: '500px 0px' }).observe($('#tiendas'));
 
 /* ---------- Arranque ---------- */
+// three.js (560 KB) y la tienda 3D bajan desde el principio, en paralelo con los datos (ver los preload del head)
+const tres = cargarJS('app/vendor/three-pincart.min.js').then(() => cargarJS('app/tienda-3d.js'));
 fetch('app/tiendas/index.json').then(r => r.json()).then(ix => {
   TIENDAS = ix.tiendas.slice().sort((a, b) => a.area_m2 - b.area_m2);
   $('#seg').innerHTML = TIENDAS.map(t => `<button data-id="${esc(t.id)}" aria-pressed="false">${esc(t.formato)}</button>`).join('');
@@ -521,10 +528,7 @@ fetch('app/tiendas/index.json').then(r => r.json()).then(ix => {
 }).then(() => {
   mostrar(TIENDAS[0].id); moverRiel();
   if ($('#tiendas').getBoundingClientRect().top < innerHeight + 500) muestraPanel();
-  // three.js (560 KB) llega después del primer pintado, sin frenar la página
-  const ir = () => cargarJS('app/vendor/three-pincart.min.js').then(() => cargarJS('app/tienda-3d.js')).then(() => mostrar(actual))
-    .catch(() => { $('#carga').textContent = 'No se pudo cargar la vista 3D.'; });
-  'requestIdleCallback' in window ? requestIdleCallback(ir, { timeout: 1200 }) : setTimeout(ir, 300);
+  tres.then(() => { if (!G) mostrar(actual); }).catch(() => { $('#carga').textContent = 'No se pudo cargar la vista 3D.'; });
 }).catch(() => { $('#carga').textContent = 'No se pudo cargar la tienda de ejemplo.'; });
 }
 </script>

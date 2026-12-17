@@ -2,6 +2,13 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (mañana): Portada más rápida y jerarquía de botones
+- Jacobo: el 3D de la portada tardaba en arrancar; y la entrada de la app era toda blanca, sin jerarquía.
+- **Carga:** three.js, tienda-3d.js y los datos de la tienda se piden desde el head (preload) y en paralelo; antes three.js esperaba a que la página estuviera quieta y a los datos. La primera parada sale a 1,6 s del 3D (antes 2,8 s). Medido: las descargas tardan 0,1–0,2 s en local; armar la escena la primera vez cuesta unos 2,5 s (el navegador compila los gráficos) y 0,2 s las siguientes. No depende de efectos reducidos.
+- **Jerarquía:** "Ingresar" y "Cambiar de tienda" pasaron de texto verde a botones secundarios (blancos con borde); las tiendas van en un panel gris con filas blancas tocables, la actual en verde claro con chulito. En computador la entrada es una columna centrada sobre fondo gris.
+- Decisión: excepción a "sin tarjetas" (docs/DISENO.md) solo para la lista de tiendas, porque son opciones para elegir, no contenido.
+- Pruebas: pruebas.ps1 en verde, prueba-sitio OK, capturas logs/diseno/jerarquia-escritorio.png y visible-*.png.
+
 ## 2026-12-17 (mañana): Despliegue en Cloudflare Workers
 - Jacobo creó el proyecto como Worker (Cloudflare corre `npx wrangler deploy`), y el wrangler.toml estaba hecho para Pages: falló con "Missing entry-point to Worker script or to assets directory".
 - Decisión: pasar wrangler.toml a Workers con archivos estáticos (`[assets] directory = ./dist/sitio`) y un paso `[build]` que corre `node scripts/sitio.mjs`, así no depende del comando de build del panel de Cloudflare. No se probó con wrangler en local para no descargarlo.
