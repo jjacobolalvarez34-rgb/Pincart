@@ -19,6 +19,7 @@
   "dependencies": {
     "@capacitor/android": "^7.6.11",
     "@capacitor/app": "^7.1.2",
+    "@capacitor/barcode-scanner": "^2.2.6",
     "@capacitor/core": "^7.6.11",
     "@capacitor/ios": "^7.6.11",
     "@capacitor/splash-screen": "^7.0.5",

@@ -97,9 +97,27 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 
 | Nombre | Qué hace |
 | --- | --- |
-| `PincartCuenta` (web/cuenta.js) | `conProveedor`, `pedirCodigo`, `verificar`, `actual`, `salir`. Hoy responden `{ok:false, motivo:'pronto'}` |
-| `abrirCuenta()`, `cerrarCuenta()`, `bindCuenta()` | Pantalla `#cuenta`: Google, Apple o correo con código; nunca obligatoria |
+| `PincartCuenta` (web/cuenta.js) | `conProveedor('apple'\|'google')`, `actual`, `salir`, `borrar`. Hoy responden `{ok:false, motivo:'pronto'}` (docs/CUENTAS.md) |
+| `abrirCuenta()`, `cerrarCuenta()`, `pintarCuenta()`, `bindCuenta()` | Pantalla `#cuenta`: Apple y Google, o la sesión con cerrar sesión y borrar la cuenta en dos pasos; nunca obligatoria |
+| `abrirPrivacidad()`, `pendientesPriv()` | Pantalla `#privacidad`: interruptor de compartir y cuántos datos esperan en el celular |
 | evento `pincart:atras` | Lo dispara web/nativo.js con el botón Atrás de Android; app.js retrocede o deja salir |
+
+## Medición anónima (web/medicion.js y app.js)
+
+| Nombre | Qué hace |
+| --- | --- |
+| `PincartMedicion.crear()` → `MED` | `iniciar(tienda, origen)`, `busqueda(t, n)`, `agregar(id, cant)`, `ruta(m, mLista)`, `parada(id, lugar, resultado)`, `ubicacion(codigo)`, `fin(m, s)`, `permiso()`, `fijar('si'\|'no')`, `pendientes()`, `enviar()` |
+| `PincartMedicion.origenDe(location, referrer)` | qr_carrito (`?origen=carrito`), qr_letrero (`?aqui=`), enlace o directo |
+| `lugarDe(p)` | 'P7' o 'Sfrutas', igual que en la base |
+| `preguntaCompartir()`, `responderCompartir(v)` | Pregunta única al final del recorrido; "no" borra lo guardado |
+
+## Lector de letreros (web/lector.js y app.js)
+
+| Nombre | Qué hace |
+| --- | --- |
+| `PincartLector.leer()` | Nativo: `CapacitorBarcodeScanner.scanBarcode`. Navegador con `BarcodeDetector`: cámara en `#lector`. Si no hay lector: `{sinLector:true}` |
+| `leerLetrero()` | Botones `#bQR` (barra de la app) y `#bQR2` (recorrido); explica cada caso con un aviso |
+| `leido(texto)` | Texto del QR → `UB.desdeTexto` → `reubicar`; avisa si es de otra tienda o no es de Pincart |
 
 ## Datos sin internet (web/datos.js)
 

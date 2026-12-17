@@ -37,6 +37,11 @@ Patrón que se copia: la app cambia al entrar a la tienda; cada producto tiene u
 - Lente de 62° durante el recorrido y 40° en vistas desde arriba: con 40° en un celular vertical el recorrido se ve como por un tubo.
 - Letreros que guían con tamaño fijo en pantalla (`sizeAttenuation: false`), para que se lean de cerca y de lejos.
 
+## Lector de QR y cuentas
+- `@capacitor/barcode-scanner` 2.x (oficial de Capacitor 7): Android e iPhone. En Android usa ML Kit o ZXing; en iPhone, la cámara del sistema. Permiso de cámara en el manifiesto de Android y `NSCameraUsageDescription` en iOS.
+- En el navegador: `BarcodeDetector` (Chrome en Android). Safari en iPhone no lo trae: allí la cámara del teléfono abre el enlace del letrero directamente.
+- Cuentas: `@capgo/capacitor-social-login` (Google y Apple en Android e iPhone) + Supabase Auth `signInWithIdToken` (ver docs/CUENTAS.md). No instalado todavía: falta elegir el servicio.
+
 ## Capacitor
 
 - Capacitor 7 (Node 20+). El 8 pide Node 24. Android necesita JDK 21 y el SDK en `D:\Android\sdk`.

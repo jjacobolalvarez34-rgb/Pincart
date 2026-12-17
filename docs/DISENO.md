@@ -67,3 +67,23 @@ Colores fijos de la guía: azul #2B6FD6 solo para "Usted está aquí"; verde #0E
 ## Texto
 
 Español de Colombia, tratando de usted y sin emojis. Las acciones conservan el mismo nombre en todo el flujo: "Armar mi ruta", "Empezar recorrido", "Ya lo tengo" (o "Ya tengo los N"), "No lo encontré", "Siguiente parada", "Nueva compra".
+
+## Landing (sitio/index.html), 2026-12-17
+
+- **Idea:** la página es un recorrido por la tienda. Cada sección es una parada con su letrero de pasillo (insignia tinta "1|A", "2|B"…), y en pantallas anchas un riel a la izquierda muestra la ruta con el punto azul "usted está aquí" que baja con el scroll.
+- **Portada:** la tienda en 3D a sangre hasta el borde derecho, con la tarjeta de parada real de la app (parada, dirección, productos) que cambia con el recorrido. En celular la tarjeta va abajo y el 3D encuadra por encima (`abajo` en tienda-3d.js).
+- **La ruta:** plano real con la ruta de Pincart (verde) contra el orden de la lista (terracota), cifra grande de metros que cuenta y "Probar con otra lista".
+- **Para supermercados:** banda tinta (#17201B) con el resumen escrito y una pantalla blanca del panel real. Es la única sección oscura; el rótulo usa lima.
+- Sin degradados, sin emojis, sin cuadrículas de cifras: las cifras van dentro de frases.
+
+## Panel de tienda (sitio/panel/)
+
+- Escalas de un solo tono, de claro a oscuro: **verde** para cantidad de uso (#DCEFE3, #A9D8BA, #6DB98B, #2F8F5B, #0E6B43) y **terracota** para problemas: no encontrado, sin resultado (#FBE8DA, #F2C3A2, #E09466, #C46A35, #A4501E, del tipo "despensa").
+- Barras delgadas con punta redondeada de 4 px y base recta, cuadrícula tenue, un tooltip tinta al tocar o pasar el cursor, y "Ver como tabla" en cada gráfico.
+- El resumen va arriba en frases numeradas, no en tarjetas de cifras.
+- Siempre visible: "Demostración con datos simulados".
+
+## Excepciones de color
+
+- Botones de entrar con **Apple** (negro #000, texto blanco) y **Google** (blanco con borde #747775 y la G de cuatro colores), por las guías de marca de cada uno. No se usan en ninguna otra parte.
+- Pantalla del lector: fondo #0B100D con velo, esquinas blancas y línea de barrido lima.

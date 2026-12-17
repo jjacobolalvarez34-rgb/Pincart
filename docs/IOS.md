@@ -32,6 +32,10 @@ Solo se agregan cuando la función exista en la app (Apple pregunta por permisos
 
 Beacons: formato **Eddystone**. iOS no deja leer iBeacon por CoreBluetooth, y Eddystone sirve igual en Android.
 
+## Lector de QR en iPhone
+- `@capacitor/barcode-scanner` ya está instalado; en el Mac, `npx cap sync ios` lo agrega. Usa `NSCameraUsageDescription` (texto de arriba).
+- Si la persona niega la cámara, la app lo explica y el letrero sigue sirviendo con la cámara normal del teléfono (el QR es un enlace).
+
 ## Reglas de la App Store que nos tocan
 
 - **Iniciar sesión con Apple** es obligatorio si la app ofrece Google u otra cuenta de terceros. La pantalla `#cuenta` ya tiene el botón de Apple.

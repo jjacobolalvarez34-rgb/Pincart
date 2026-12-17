@@ -25,7 +25,9 @@ pincart/
 │  ├─ motor-ruta.js       Grafo, Dijkstra, vecino más cercano, 2-opt y paradas (sin DOM; lo usan app, landing y pruebas)
 │  ├─ tienda-3d.js        Tienda en 3D y guía "Usted está aquí -> Vaya aquí" (three.js)
 │  ├─ colores.js, iconos.js  Colores por tipo de producto e íconos Lucide (compartidos con la landing)
-│  ├─ cuenta.js           Interfaz de cuentas (sin servidor todavía)
+│  ├─ cuenta.js           Cuentas con Google o Apple: entrar, salir y borrar la cuenta (sin servidor todavía; docs/CUENTAS.md)
+│  ├─ medicion.js         Eventos anónimos de uso para el panel de la tienda; solo salen si la persona acepta (docs/DATOS.md)
+│  ├─ lector.js           Lector del QR de los letreros: plugin nativo, cámara del navegador o explicación
 │  ├─ datos.js            Datos sin internet: copia en IndexedDB y red en segundo plano
 │  ├─ ubicacion.js        Dónde está la persona: letreros QR (?aqui=P3A), entrada; beacons después
 │  ├─ nativo.js           Puente con Capacitor: barra de estado y botón Atrás
@@ -34,8 +36,9 @@ pincart/
 │  ├─ vendor/             three.js recortado (scripts/empaquetar-three.ps1)
 │  └─ fonts/              Instrument Sans local
 ├─ datos/                 FUENTE de los datos: catalogo.json y tiendas/<id>.json (plano compacto)
-├─ db/                    Base SQLite / D1: migraciones/ y semilla.sql (generada); pincart.sqlite local fuera de git
-├─ sitio/                 Landing (index.html). scripts/sitio.mjs la junta con web/ en dist/sitio
+├─ db/                    Base SQLite / D1: migraciones/ (0001 tiendas y catálogo, 0002 eventos y vistas de resumen) y semilla.sql (generada); *.sqlite locales fuera de git
+├─ sitio/                 Landing (index.html), panel/ (panel de tienda demo: panel.js, panel.css, datos/ GENERADO por
+│                         scripts/generar-panel.mjs) y datos/ (página pública de datos y privacidad). scripts/sitio.mjs lo junta con web/ en dist/sitio
 ├─ ios/                   Lo genera Capacitor en un Mac (`npx cap add ios`). No existe en Windows.
 ├─ android/               Generado por Capacitor 7 (`npx cap add android`). No se edita la web aquí; solo firma y permisos.
 ├─ capacitor.config.json  co.pincart.app, webDir = web

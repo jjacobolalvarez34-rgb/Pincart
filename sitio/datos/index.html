@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Datos y privacidad · Pincart</title>
+<meta name="description" content="Qué datos registra Pincart dentro del supermercado, para qué, quién los ve y qué no se guarda nunca.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../app/icono.svg" type="image/svg+xml">
+<link rel="preload" href="../app/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Sans";src:url(../app/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#17201B;--mut:#5E6862;--line:#E4E8E5;--band:#F5F7F6;--g:#0E6B43;--gl:#E7F3EC;--f:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 var(--f);-webkit-font-smoothing:antialiased}
+a{color:var(--g);font-weight:600}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px;border-radius:6px}
+header{border-bottom:1px solid var(--line)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding-top:env(safe-area-inset-top,0px)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
+.marca svg{width:30px;height:30px}
+header a.v{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+main{padding:40px 0 64px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px;font-weight:600}
+h2{font-size:22px;letter-spacing:-.02em;margin:44px 0 10px;font-weight:600}
+p{margin:0 0 12px}
+.lead{font-size:20px;color:var(--mut);max-width:34ch}
+.nota{padding:14px 16px;border-radius:12px;background:var(--band);font-size:15px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:12px 10px 12px 0;border-top:1px solid var(--line)}
+thead th{font-size:13px;color:var(--mut);font-weight:600}
+td:first-child{font-weight:600;width:34%}
+ul{padding-left:20px;margin:0 0 12px}
+li{margin:6px 0}
+.tabla{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:24px 0 calc(24px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--mut)}
+main>.wrap>*{animation:sube .5s cubic-bezier(.2,.8,.2,1) backwards}
+main>.wrap>:nth-child(2){animation-delay:.05s}main>.wrap>:nth-child(n+3){animation-delay:.1s}
+@keyframes sube{from{opacity:0;transform:translateY(10px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="marca" href="../"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0E6B43"/><path d="M17 36V13h8.5a7.5 7.5 0 0 1 0 15H17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="35" r="3.6" fill="#9BE22D"/></svg>Pincart</a><a class="v" href="../app/">Ir a la demo</a></div></header>
+<main><div class="wrap">
+  <h1>Datos y privacidad</h1>
+  <p class="lead">Pincart funciona sin cuenta y sin pedirle datos personales. Esto es lo que registra, para qué y quién lo ve.</p>
+
+  <h2>Lo que se registra durante su visita</h2>
+  <p>Solo lo que pasa dentro de la tienda, ligado a un código al azar de esa visita. Ese código no es usted: cambia en cada visita y no se puede unir con su nombre ni con su celular.</p>
+  <div class="tabla"><table>
+    <thead><tr><th scope="col">Qué</th><th scope="col">Para qué</th></tr></thead>
+    <tbody>
+      <tr><td>Lo que busca y cuántos productos encontró</td><td>Saber qué piden los clientes y la tienda no tiene. Si escribe algo que parece un correo o un teléfono, no se guarda.</td></tr>
+      <tr><td>Los productos que agrega a la lista</td><td>Saber qué se lleva más y en qué pasillos poner atención.</td></tr>
+      <tr><td>Si encontró cada producto o tocó “No lo encontré”</td><td>Encontrar productos agotados, mal ubicados o letreros confusos.</td></tr>
+      <tr><td>Los metros y minutos del recorrido</td><td>Medir si la ruta de verdad le ahorra tiempo.</td></tr>
+      <tr><td>El letrero que escaneó y por dónde abrió Pincart</td><td>Saber si los códigos de los letreros y del carrito sirven.</td></tr>
+      <tr><td>La hora de la visita</td><td>Ver a qué horas hay más gente, para planear turnos y reposición.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Lo que no se registra nunca</h2>
+  <ul>
+    <li>Su nombre, correo o teléfono junto a lo que busca o compra.</li>
+    <li>Dónde está usted fuera del supermercado. Pincart no usa el GPS.</li>
+    <li>Fotos, contactos, mensajes ni otras aplicaciones de su celular. La cámara solo se usa para leer el código del letrero, y la imagen no se guarda ni se envía.</li>
+    <li>Lo que paga ni cómo paga.</li>
+  </ul>
+
+  <h2>Cuándo se envía</h2>
+  <p>Mientras usted compra, lo registrado queda en su celular. Al terminar el recorrido, Pincart le pregunta si quiere compartirlo con la tienda. Si dice que no, se borra de su celular. Puede cambiar su respuesta cuando quiera en “Datos y privacidad”, dentro de la app.</p>
+
+  <h2>Quién lo ve</h2>
+  <p>El supermercado ve sumas por día: cuántas visitas hubo, qué se buscó sin resultado, en qué pasillos no encontraron los productos. Nunca ve una visita por separado. Una búsqueda que se hizo menos de 5 veces en el periodo no aparece en el panel.</p>
+  <p>Pincart no vende estos datos ni los usa para publicidad.</p>
+
+  <h2>Cuánto tiempo se guarda</h2>
+  <p>13 meses, para comparar con el mismo mes del año anterior. Después se borra.</p>
+
+  <h2>Si usted tiene cuenta</h2>
+  <p>La cuenta es opcional y sirve para tener sus listas en cualquier celular. Se entra con Google o con Apple. Pincart recibe su nombre y su correo de esa cuenta solo para guardar sus listas, y no los une con los datos de uso de arriba. Puede borrar su cuenta y sus listas desde la app, en cualquier momento.</p>
+
+  <h2>Sus derechos</h2>
+  <p>En Colombia, la Ley 1581 de 2012 le da derecho a conocer, actualizar, corregir y pedir que se borren sus datos personales, y a retirar su autorización.</p>
+  <p class="nota">Pincart está en desarrollo. Este texto describe cómo está diseñado el sistema y se revisará con un abogado antes del lanzamiento, cuando también se publicará el canal de contacto para ejercer estos derechos.</p>
+</div></main>
+<footer><div class="wrap">Pincart está en desarrollo. Las tiendas y los datos de la demostración son ficticios.</div></footer>
+</body>
+</html>

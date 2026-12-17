@@ -7,7 +7,8 @@ Meta: app para **Android y iPhone** (Capacitor, una sola base de código en `web
 ## Para decidir (Jacobo, en la mañana)
 Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la opción recomendada donde no sea irreversible.
 - [ ] **Dónde publicar la web y la landing.** Recomiendo **Cloudflare Pages** (gratis, rápido en Colombia, y la base de datos D1 y las funciones quedan en el mismo lugar). Vercel también sirve: dejo los dos archivos de configuración listos.
-- [ ] **Cuentas (login).** La pantalla ya está hecha y no obliga a nadie. Falta elegir el servicio: (a) **Supabase** (correo con código, Google y Apple listos, gratis al inicio), (b) Firebase Auth, (c) propio sobre Cloudflare D1 (más trabajo). Recomiendo Supabase. Ojo: si la app ofrece Google en iPhone, Apple exige también "Continuar con Apple" y una opción para borrar la cuenta desde la app (ver docs/IOS.md).
+- [ ] **Servicio de cuentas.** Ya está decidido: solo Google y Apple (2026-12-17), y la pantalla está lista. Falta elegir el servicio: recomiendo **Supabase** (gratis al inicio, verifica los tokens de Google y Apple, y guarda las listas). Pasos y cuentas necesarias en `docs/CUENTAS.md`.
+- [ ] **Compartir datos: preguntar o activado de entrada.** Hoy se pregunta una vez al final del recorrido y nada sale sin un sí (opt-in). Recomiendo dejarlo así: es lo más limpio con la Ley 1581 y con las tiendas de apps. Si prefieres activado de entrada con opción de apagarlo, se cambia en una línea (`web/medicion.js`).
 - [ ] **Modelo de negocio** (gratis para quien compra y cobro a supermercados, suscripción, publicidad...). Hace falta para el marketing; hoy el documento dice "aún no está definido".
 - [ ] **Animación de inicio.** Queda en espera hasta que esté el logo (lo dijiste tú). El arranque nativo hoy es blanco y sin espera.
 - [ ] **Nombres de las tiendas demo** ("Supermercado La Floresta" y "Hipermercado Gran Plaza"). Son inventados; cámbialos si prefieres otros.
@@ -17,7 +18,11 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] **Modo nocturno y push:** hoy trabaja en una rama `nocturno/...` sin subir nada. Si quieres que suba a main solo, hay que cambiar el hook.
 
 ## Necesita a la persona
-- [ ] **JDK 21 para compilar Android.** El SDK está en `D:\Android\sdk` (plataformas 35 y 36), pero el único Java del equipo es el 1.8 y Capacitor 7 pide el 21. Propuesta: Temurin 21 portable (zip oficial de adoptium.net, ~190 MB) en `D:\Herramientas\jdk-21` y `JAVA_HOME` apuntando ahí. No lo descargué sin tu visto bueno.
+- [ ] **Compilar Android: permiso para descargar.** Revisé los Java del equipo:
+  - **Temurin 17** (`D:\jdks\temurin-17`): no sirve, porque Capacitor 7 compila con Java 21.
+  - **JBR 25** de Android Studio (`D:\androidstudio\jbr`): tiene el Java que hace falta, pero Gradle 8.11.1, el que trae Capacitor 7, no corre sobre Java 25. Velora compila en este PC con Gradle 9.7.1, lo que confirma que el JBR 25 sirve con Gradle 9, pero subir Pincart a Gradle 9 obliga a cambiar el plugin de Android de Capacitor, y eso es riesgoso.
+  - **Lo que propongo:** descargar Temurin 21 portable (zip oficial de adoptium.net, unos 190 MB) en `D:\Herramientas\jdk-21`. El primer build descarga además Gradle 8.11.1 (unos 140 MB) y las librerías de Android (unos 500 MB) a `D:\dev-cache\gradle`. Necesito tu sí para las descargas.
+- [ ] **Política de tratamiento de datos** revisada por un abogado (Ley 1581 de 2012) y un canal de contacto para los derechos de las personas. El borrador está en `/datos/` (`sitio/datos/index.html`) y en `docs/DATOS.md`. Google y Apple la piden para aprobar el inicio de sesión.
 - [ ] **Node 24** si se quiere Capacitor 8 (hoy se usa Capacitor 7 porque el equipo tiene Node 22).
 - [ ] **iPhone.** Compilar para iOS exige un Mac con Xcode y, para publicar, la cuenta de Apple Developer.
 - [ ] Definir `CLAUDE_CONFIG_DIR=D:\claude-config` como variable de usuario de Windows, para que Claude Code no guarde su configuración en C:.
@@ -26,7 +31,9 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 
 ## Próximo
 - [ ] Primer build Android (cuando esté el JDK 21): `pwsh -File scripts/build.ps1 -Modo debug` y anotar la ruta del APK.
-- [ ] Lector de QR dentro de la app (evaluar `@capacitor/barcode-scanner`): entrega el texto al evento `pincart:aqui`. Hoy el QR ya funciona con la cámara normal del teléfono.
+- [ ] Servicio de eventos: un Worker de Cloudflare con D1 que recibe `POST { eventos }` (`ENVIAR_A` en `web/medicion.js`), aplica `0002_eventos.sql` y sirve el panel con las mismas vistas. Borra los eventos de más de 13 meses.
+- [ ] Resumen semanal por correo al supermercado (las frases del panel; `PincartPanel.resumen`).
+- [ ] Probar el lector de QR nativo en un teléfono cuando exista el build (Android primero).
 - [ ] Hoja imprimible de letreros con su QR por tienda (`UB.letreros()`), para la prueba en un local.
 - [ ] Accesibilidad, segunda vuelta: recorrer todo el flujo con TalkBack y VoiceOver reales cuando haya build nativo.
 - [ ] Beacons Eddystone en `web/ubicacion.js` (plugin `@capacitor-community/bluetooth-le`, Android e iPhone): necesita el build nativo y beacons de prueba.
@@ -34,6 +41,11 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 ## Bloqueadas
 
 ## Hecho
+- [x] Landing rediseñada como un recorrido por la tienda: portada 3D a sangre con la tarjeta de parada real, plano interactivo con las dos rutas, letrero con QR, banda para supermercados con el panel real y sección de privacidad (2026-12-17).
+- [x] Panel de tienda de demostración (`/panel/`): resumen escrito, plano de calor de "No lo encontré", búsquedas sin resultado, horas, duración, exportar a PDF, CSV y JSON. Datos simulados con el esquema real (`db/migraciones/0002_eventos.sql`, `scripts/generar-panel.mjs`).
+- [x] Medición anónima en la app (`web/medicion.js`): pregunta única al final del recorrido; "no" borra. Pantalla "Datos y privacidad" con interruptor. Página pública `/datos/` y `docs/DATOS.md`.
+- [x] Lector de QR de letreros (`web/lector.js`): `@capacitor/barcode-scanner` en Android e iPhone, cámara en el navegador si trae `BarcodeDetector`, y explicación si no. Permiso de cámara en Android.
+- [x] Cuentas solo con Google y Apple, con cerrar sesión y borrar la cuenta en dos pasos (`docs/CUENTAS.md`).
 - [x] Ubicación por letreros QR (`web/ubicacion.js`, `?aqui=P3A`) y recálculo a mitad del recorrido.
 - [x] Accesibilidad, primera vuelta: contraste AA, mapa y 3D leídos como el paso actual, barra de avance como `progressbar`.
 - [x] `docs/IOS.md`: pasos en el Mac, permisos de `Info.plist` en español y reglas de la App Store que nos tocan (Apple obligatorio si hay Google; borrar la cuenta desde la app).

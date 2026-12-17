@@ -375,7 +375,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     const el2 = Math.max(.35, Math.min(1.35, .8 + inclina));
     const atras = dir.clone().multiplyScalar(-Math.cos(giro)).add(lado.clone().multiplyScalar(Math.sin(giro)));
     const h = host.clientHeight || 600, arriba = opts.arriba || 0;
-    const tope = 1 - 2 * (arriba + 26) / h, piso = -1 + 2 * 48 / h;
+    const tope = 1 - 2 * (arriba + 26) / h, piso = -1 + 2 * (48 + (opts.abajo || 0)) / h;
     const pa = a.clone().setY(1.2), pb = b.clone().setY(ALTO_G + 4.5), q = new TH.Vector3(), m = new TH.Vector3();
     prueba.copy(cam, false); prueba.fov = 40; prueba.updateProjectionMatrix();
     let mejor = null;
@@ -470,9 +470,9 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   const alVer = () => { if (!document.hidden) { ult = performance.now(); pedir(); } };
   document.addEventListener('visibilitychange', alVer);
   const tam = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h;
-    const arriba = opts.arriba || 0;   // px tapados por botones flotantes
-    if (arriba) cam.setViewOffset(w, h + arriba, 0, 0, w, h); else cam.clearViewOffset();
-    cam.updateProjectionMatrix(); altoLienzo = h + arriba; fijos.forEach(escalaFija);
+    const arriba = opts.arriba || 0, abajo = opts.abajo || 0;   // px tapados por botones flotantes arriba y por una tarjeta abajo
+    if (arriba || abajo) cam.setViewOffset(w, h + arriba + abajo, 0, abajo, w, h); else cam.clearViewOffset();
+    cam.updateProjectionMatrix(); altoLienzo = h + arriba + abajo; fijos.forEach(escalaFija);
     if (sigue && !tour && Rr && paso >= 0) objetivo();   // el encuadre depende del alto visible
     pedir(); };
   const ro = new ResizeObserver(tam); ro.observe(host); tam();

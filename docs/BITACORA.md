@@ -2,6 +2,31 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-17 (mañana): Landing nueva, panel de tienda, datos, lector de QR y cuentas Google/Apple
+- Pedido de Jacobo: la landing era muy sencilla; revisar el JDK del PC; entrar con Google o Apple; agregar el lector; diseñar los datos que se recogen con su panel, resúmenes y exportaciones.
+- **Landing:** se rehízo como un recorrido por la tienda (letreros de pasillo por sección y riel con el punto azul en pantallas anchas):
+  - portada 3D a sangre con la tarjeta de parada de la app;
+  - plano interactivo con las dos rutas y los metros que cuentan;
+  - banda oscura para supermercados con datos reales del panel;
+  - privacidad.
+  - Contratiempos: la clase `.sec` de las secciones también afectaba a `.btn.sec` (el botón se volvió gigante), así que pasó a llamarse `.bloque`. Y la escena se salía de la pantalla porque el margen estaba calculado contra la columna. Los dos se vieron en las capturas y se corrigieron.
+- **Datos:**
+  - `0002_eventos.sql` (tabla de eventos y 8 vistas de resumen), `web/medicion.js` y `docs/DATOS.md`.
+  - Decisiones: anónimo de origen (código por visita), nada sale sin un sí al final del recorrido, "no" borra, búsquedas que parecen correo o teléfono no se guardan, el panel oculta búsquedas con menos de 5 casos y los datos se guardan 13 meses.
+  - `scripts/generar-panel.mjs` simula 60 días con el motor real y pasa por SQLite. La demo y el servicio real calculan igual.
+- **Panel** (`/panel/`): resumen en frases, 7 gráficos en SVG propios (sin librerías), tabla y CSV por gráfico, PDF por impresión y JSON. El CSV es para Excel en español: punto y coma, coma decimal y BOM.
+- **Lector:** instalé `@capacitor/barcode-scanner@2.2.6` (lo autorizaste), agregué el permiso de cámara en el manifiesto y hay botón en la barra y en el recorrido. Lo probé con una cámara falsa y un detector simulado: ubica en el pasillo 3.
+  - `npm audit` avisa de `tar`, que viene de `@capacitor/cli` y no entra en la app. Queda anotado.
+- **Cuentas:** quité el correo con código. Quedan Apple (primero, negro) y Google (blanco con su G); en la sesión, "Borrar mi cuenta" en dos pasos.
+- **JDK:**
+  - Temurin 17 en `D:\jdks` y JBR 25 en `D:\androidstudio\jbr`: ninguno sirve tal cual con Capacitor 7.
+  - Velora (solo lo leí) compila con Gradle 9.7.1 y JBR 25.
+  - Propuesta en PENDIENTES: Temurin 21. No descargué nada.
+- **Pruebas:**
+  - `pruebas.ps1`: 65 de 65, con las nuevas `medicion.test.mjs` y `panel.test.mjs`.
+  - `prueba-sitio`: la landing, el panel (cambio de rango y descarga de CSV) y el modo sin internet están bien.
+  - Prueba de punta a punta del lector, la pregunta de compartir y la privacidad: bien.
+
 ## 2026-12-17 (madrugada): Renders nuevos y botón que explica
 - Renders de las dos tiendas regenerados a 2x con el encuadre nuevo (`logs/renders/`): en cada parada se ven en el mismo cuadro "Usted está aquí", la ruta y "Vaya aquí".
 - "Armar mi ruta" con la lista vacía ya no es un botón muerto: se ve apagado, pero al tocarlo dice "Agregue al menos un producto para armar su ruta" y lleva a Buscar con el campo listo. Usa `aria-disabled` en vez de `disabled`.

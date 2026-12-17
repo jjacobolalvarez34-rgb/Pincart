@@ -63,12 +63,12 @@ for (const tiendaId of listaTiendas) for (const eq0 of equipos) {
   const toca = async (sel) => { await page.locator(sel).first().tap(); r.toques++; };
 
   await toma('1-bienvenida');
-  // Cuenta opcional: se abre, se prueba un correo mal escrito y uno bien escrito, y se vuelve (no cuenta en los toques del flujo)
+  // Cuenta opcional (Apple o Google) y Datos y privacidad: se abren y se vuelve (no cuentan en los toques del flujo)
   const t0q = r.toques;
   await toca('#bCuenta'); await toma('1b-cuenta');
-  await page.locator('#cCorreo').fill('maria@correo'); await toca('#cFormCorreo .btn'); await toma('1c-cuenta-correo-malo');
-  await page.locator('#cCorreo').fill('maria@correo.com'); await toca('#cFormCorreo .btn'); await toma('1d-cuenta-aviso');
-  await toca('#cVolver'); r.toques = t0q;
+  await toca('[data-prov=apple]'); await toma('1c-cuenta-aviso');
+  await toca('#cuenta [data-privacidad]'); await toma('1d-privacidad');
+  await toca('#pvVolver'); await toca('#cVolver'); r.toques = t0q;
   await toca('#go'); await toma('2-buscar');
   await page.locator('#q').fill('arroz'); r.toques++; await toma('3-resultados');
   await toca('#cat [data-add]'); await toma('4-agregado');

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel de tienda · Pincart</title>
+<meta name="description" content="Demostración del panel de Pincart para supermercados: qué buscan sus clientes, qué no encuentran y dónde. Datos simulados.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../app/icono.svg" type="image/svg+xml">
+<link rel="preload" href="../app/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Sans";src:url(../app/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#17201B;--mut:#5E6862;--line:#E4E8E5;--band:#F5F7F6;--g:#0E6B43;--g2:#0B5A38;--gl:#E7F3EC;--terra:#A4501E;--terral:#FBE8DA;
+--f:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 var(--f);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.12}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Barra superior y controles */
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px;padding-top:var(--safe-t)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;letter-spacing:-.01em}
+.marca svg{width:30px;height:30px}
+.marca span{font-weight:500;color:var(--mut);padding-left:10px;border-left:1px solid var(--line)}
+.top .der{margin-left:auto;display:flex;align-items:center;gap:8px}
+.exp{position:relative}
+.bexp{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;font-size:15px}
+.bexp:active{transform:scale(.98)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 24px));padding:6px;border-radius:14px;background:#fff;box-shadow:0 12px 40px rgba(23,32,27,.18),0 0 0 1px var(--line);transform-origin:top right;animation:menu .18s cubic-bezier(.2,.8,.2,1)}
+.menu[hidden]{display:none}
+@keyframes menu{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;border-radius:9px;text-align:left;font-size:15px}
+.menu button:hover,.menu button:focus-visible{background:var(--band)}
+.menu small{display:block;color:var(--mut);font-size:13px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.ctrl{border-bottom:1px solid var(--line);background:#fff}
+.ctrl .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:10px;padding-bottom:10px}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:var(--band);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{min-height:40px;padding:0 14px;border-radius:8px;font-size:15px;font-weight:600;color:var(--mut);transition:background .2s,color .2s,box-shadow .2s}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,32,27,.14)}
+.demo{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.demo i{width:8px;height:8px;border-radius:50%;background:var(--terra)}
+
+/* Encabezado y resumen */
+.intro{padding:36px 0 28px}
+.over{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--mut)}
+.intro h1{font-size:clamp(32px,7vw,52px);max-width:18ch}
+.res{list-style:none;margin:24px 0 0;padding:0;max-width:820px;border-top:1px solid var(--line)}
+.res li{border-bottom:1px solid var(--line);animation:sube .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*45ms)}
+.res a{display:flex;align-items:flex-start;gap:14px;padding:14px 4px;text-decoration:none;font-size:clamp(17px,2.2vw,20px);line-height:1.42;color:#3C4640}
+.res a b{color:var(--ink);font-weight:600}
+.res a svg{margin-top:5px;color:var(--mut);transition:transform .2s,color .2s}
+.res a:hover svg{transform:translateX(3px);color:var(--g)}
+.res .n{flex:none;margin-top:3px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--band);color:var(--mut)}
+.res .tx{flex:1}
+@keyframes sube{from{opacity:0;transform:translateY(10px)}}
+
+/* Secciones */
+.grid{display:grid;gap:0 48px}
+.sec{padding:30px 0 28px;border-top:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.sec.ve{opacity:1;transform:none}
+.sec h2{font-size:22px}
+.sec>p{margin:6px 0 18px;color:var(--mut);max-width:52ch;font-size:15px}
+.pie{position:relative;margin-top:14px}
+.pie>button{position:absolute;right:0;top:0}
+.pie button,.pie summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;color:var(--g);cursor:pointer;list-style:none}
+.pie summary::-webkit-details-marker{display:none}
+.pie details{width:100%}
+.pie details[open] summary svg{transform:rotate(180deg)}
+.pie summary svg{width:16px;height:16px;transition:transform .2s}
+.pie .fila{display:flex;flex-wrap:wrap;gap:4px 18px}
+.caja{position:relative}
+
+.dos{display:grid;gap:24px}
+.dos h3{font-size:16px;margin-bottom:4px}
+
+.fuente{padding:36px 0 calc(48px + var(--safe-b));border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+.fuente .wrap{display:grid;gap:10px;max-width:760px;margin-left:max(20px,calc((100% - 1180px)/2 + 20px))}
+.fuente h2{color:var(--ink);font-size:20px}
+.fuente p{margin:0}
+.fuente a{color:var(--g);font-weight:600}
+.aviso{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100vw - 32px)}
+.aviso.on{opacity:1;transform:translate(-50%,0)}
+.carga{padding:80px 0;color:var(--mut)}
+
+@media (min-width:880px){
+  .grid{grid-template-columns:1fr 1fr}
+  .sec.ancho{grid-column:1/-1}
+  .dos{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;gap:40px}
+}
+@media (max-width:420px){ .marca span{display:none} .bexp span{display:none} .bexp{padding:0 12px} }
+
+/* Hoja para imprimir o guardar en PDF */
+@media print{
+  @page{margin:14mm}
+  .top,.ctrl,.pie,.tip,.fuente a{display:none!important}
+  .sec{opacity:1!important;transform:none!important;break-inside:avoid;padding:16px 0}
+  .intro{padding-top:0}
+  .res a{font-size:14px;padding:8px 0}.res a svg{display:none}
+  body{font-size:13px}
+  .graf .b,.lb .pista i,.calor .c,.res li,.lb li{animation:none!important}
+  .grid{grid-template-columns:1fr 1fr}
+  .sec.ancho{grid-column:1/-1}
+  .impreso{display:block!important}
+}
+.impreso{display:none;font-size:12px;color:var(--mut);margin-top:12px}
+</style>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="marca" href="../" aria-label="Pincart, inicio"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0E6B43"/><path d="M17 36V13h8.5a7.5 7.5 0 0 1 0 15H17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="35" r="3.6" fill="#9BE22D"/></svg>Pincart<span>Panel de tienda</span></a>
+  <div class="der"><div class="exp">
+    <button class="bexp" id="bExp" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Exportar</span></button>
+    <div class="menu" id="menu" hidden>
+      <button data-x="pdf"><svg class="ic" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span>Resumen en PDF<small>Para imprimir o enviar por correo</small></span></button>
+      <hr>
+      <button data-x="visitas"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg><span>Visitas por día<small>CSV para Excel</small></span></button>
+      <button data-x="sin"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg><span>Búsquedas sin resultado<small>CSV para Excel</small></span></button>
+      <button data-x="noEncontrados"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg><span>Productos no encontrados<small>CSV para Excel</small></span></button>
+      <hr>
+      <button data-x="json"><svg class="ic" viewBox="0 0 24 24"><path d="M8 4c-2 0-2 2-2 4s-2 4-2 4 2 0 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 0-2 4 0 4-2 4"/></svg><span>Todo en JSON<small>Para otro sistema o un analista</small></span></button>
+    </div>
+  </div></div>
+</div></header>
+<div class="ctrl"><div class="wrap">
+  <div class="seg" role="group" aria-label="Tienda" id="sTienda"></div>
+  <div class="seg" role="group" aria-label="Periodo" id="sRango"><button data-n="7" aria-pressed="true">7 días</button><button data-n="30" aria-pressed="false">30 días</button></div>
+  <span class="demo"><i aria-hidden="true"></i>Demostración con datos simulados</span>
+</div></div>
+
+<main id="main"><div class="wrap carga">Cargando el panel…</div></main>
+
+<section class="fuente"><div class="wrap">
+  <h2>De dónde salen estos datos</h2>
+  <p>Pincart registra lo que pasa dentro de la tienda: qué se busca, qué se agrega a la lista, en qué pasillo no se encontró un producto y cuánto duró el recorrido. No guarda nombres, correos, teléfonos ni la ubicación de nadie fuera del local, y solo envía datos si la persona lo acepta.</p>
+  <p><a href="../datos/">Qué datos se recogen y para qué</a></p>
+</div></section>
+<p class="aviso" id="aviso" role="status"></p>
+
+<script src="../app/colores.js"></script>
+<script src="../app/iconos.js"></script>
+<script src="panel.js"></script>
+<script>
+{
+const K = PincartPanel, $ = s => document.querySelector(s), esc = K.esc, num = K.num;
+const ic = d => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const FLECHA = '<path d="M9 6l6 6-6 6"/>', ABAJO = '<path d="M6 9l6 6 6-6"/>';
+const q = new URLSearchParams(location.search);
+let TIENDAS = [], cache = {}, actual = q.get('tienda'), n = q.get('dias') === '30' ? 30 : 7, M = null;
+const aviso = t => { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 2600); };
+
+function seccion(id, titulo, texto, cuerpo, { ancho = false, csv = id } = {}){
+  return `<section class="sec${ancho ? ' ancho' : ''}" id="${id}" aria-labelledby="h-${id}"><h2 id="h-${id}">${titulo}</h2><p>${texto}</p>${cuerpo}
+    <div class="pie"><details><summary>Ver como tabla ${ic(ABAJO)}</summary><div data-tabla="${csv}"></div></details>
+    <button data-csv="${csv}">${ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}Descargar CSV</button></div></section>`;
+}
+function cambioChip(ahora, antes){
+  if (!antes) return ahora ? '<span class="chip sube">Nuevo</span>' : '';
+  const d = (ahora - antes) / antes;
+  return Math.abs(d) < .1 ? '' : `<span class="chip${d > 0 ? ' sube' : ''}">${d > 0 ? 'Sube' : 'Baja'} ${K.pct(Math.abs(d))}</span>`;
+}
+function pintar(){
+  const [S, D] = cache[actual], m = M = K.modelo(S, D, n), T = m.T;
+  document.title = `${T.nombre} · Panel de tienda · Pincart`;
+  const res = K.resumen(m);
+  $('#main').innerHTML = `<div class="wrap">
+    <section class="intro"><p class="over">${esc(T.nombre)} · ${esc(T.ciudad)}</p><h1>${esc(m.texto)}</h1>
+      <ol class="res">${res.map((r, i) => `<li style="--i:${i}"><a href="#${r.ir}"><span class="n">${i + 1}</span><span class="tx">${r.html}</span>${ic(FLECHA)}</a></li>`).join('')}</ol>
+      <p class="impreso">Datos simulados de demostración. Generado por Pincart el ${esc(K.larga(S.generado))}.</p></section>
+    <div class="grid">
+      ${seccion('visitas', 'Visitas por día', 'Personas que abrieron Pincart dentro de la tienda. Toque una barra para ver el detalle.', '<div class="caja" data-g="dia"></div>', { ancho: true })}
+      ${seccion('plano', 'Dónde no encuentran los productos', 'Cada pasillo y sección, según cuántas veces la persona llegó y tocó “No lo encontré”. Puede ser un producto agotado, mal ubicado o un letrero confuso.',
+        `<div class="dos"><div class="caja" data-g="plano"></div><div><h3>Los productos que más faltan</h3><div data-g="ne"></div></div></div>`, { ancho: true, csv: 'lugares' })}
+      ${seccion('sin', 'Lo que buscan y no tienen', 'Búsquedas que no dieron ningún producto en esta tienda: es surtido que sus clientes piden.', '<div data-g="sin"></div>')}
+      ${seccion('agregados', 'Lo que más llevan', 'Productos agregados a más listas en el periodo.', '<div data-g="ag"></div>')}
+      ${seccion('horas', 'A qué hora llegan', 'Visitas promedio por día de la semana y hora. Sirve para planear turnos y reposición.', '<div class="caja" data-g="horas"></div>')}
+      ${seccion('duracion', 'Cuánto dura el recorrido', 'Recorridos terminados, de la entrada a las cajas, según su duración.', '<div class="caja" data-g="dur"></div>')}
+      ${seccion('origen', 'Cómo llegan a Pincart', 'Por dónde abrieron la guía. El código QR del carrito es la entrada principal en la tienda.', '<div data-g="origen"></div>', { ancho: true })}
+    </div></div>`;
+  graficar();
+  const tb = K.tablas(m);
+  document.querySelectorAll('[data-tabla]').forEach(el => el.innerHTML = K.tablaHTML(tb[el.dataset.tabla]));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('ve'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.sec').forEach(s => io.observe(s));
+}
+function graficar(){
+  const m = M, T = m.T, g = k => $(`[data-g="${k}"]`);
+  K.barrasDia(g('dia'), m);
+  g('dia').querySelectorAll('.b').forEach((b, i) => b.style.setProperty('--k', i * (m.n > 7 ? 14 : 45)));
+  K.plano(g('plano'), m);
+  K.listaBarras(g('ne'), m.noEncontrados.slice(0, 6).map(x => ({ valor: x.veces, antes: K.miniatura(x.p), html: `${esc(x.p.nombre)} ${K.direccion(T, x.p)}`, texto: num(x.veces) + ' veces' })), { rampa: 'terra' });
+  K.listaBarras(g('sin'), m.sinResultado.slice(0, 8).map(s => ({ valor: s.veces, html: `${esc(s.termino)} ${cambioChip(s.veces, s.antes)}`, texto: num(s.veces) })), { rampa: 'terra' });
+  K.listaBarras(g('ag'), m.agregados.slice(0, 8).map(x => ({ valor: x.listas, antes: K.miniatura(x.p), html: `${esc(x.p.nombre)} ${K.direccion(T, x.p)}`, texto: K.pct(x.listas / m.visitas) + ' de las listas' })));
+  K.calorHoras(g('horas'), m);
+  K.histograma(g('dur'), m);
+  const tot = m.origen.reduce((s, o) => s + o.visitas, 0);
+  K.listaBarras(g('origen'), m.origen.map(o => ({ valor: o.visitas, html: esc(o.nombre), texto: K.pct(o.visitas / tot) })), { max: tot });
+}
+function elegir(id, nn){
+  if (id) actual = id; if (nn) n = nn;
+  for (const b of document.querySelectorAll('#sTienda button')) b.setAttribute('aria-pressed', String(b.dataset.id === actual));
+  for (const b of document.querySelectorAll('#sRango button')) b.setAttribute('aria-pressed', String(+b.dataset.n === n));
+  const u = new URL(location.href); u.searchParams.set('tienda', actual); u.searchParams.set('dias', n); history.replaceState(null, '', u);
+  (cache[actual] ? Promise.resolve() : K.cargar(actual, '../').then(r => cache[actual] = r)).then(pintar)
+    .catch(() => { $('#main').innerHTML = '<div class="wrap carga">No se pudo cargar el panel. Revise su conexión e intente de nuevo.</div>'; });
+}
+$('#sTienda').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.id !== actual) elegir(b.dataset.id); });
+$('#sRango').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.n !== n) elegir(null, +b.dataset.n); });
+$('#main').addEventListener('click', e => { const b = e.target.closest('[data-csv]'); if (b){ K.exportarCSV(M, b.dataset.csv); aviso('Archivo CSV descargado. Ábralo con Excel o Google Sheets.'); } });
+const menu = $('#menu'), bExp = $('#bExp');
+const abrir = si => { menu.hidden = !si; bExp.setAttribute('aria-expanded', String(si)); if (si) menu.querySelector('button').focus(); };
+bExp.addEventListener('click', e => { e.stopPropagation(); abrir(menu.hidden); });
+document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) abrir(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden){ abrir(false); bExp.focus(); } });
+menu.addEventListener('click', e => {
+  const b = e.target.closest('[data-x]'); if (!b || !M) return; abrir(false);
+  const x = b.dataset.x;
+  if (x === 'pdf'){ document.querySelectorAll('.sec').forEach(s => s.classList.add('ve')); setTimeout(() => print(), 60); }
+  else if (x === 'json'){ K.exportarJSON(M); aviso('Archivo JSON descargado.'); }
+  else { K.exportarCSV(M, x); aviso('Archivo CSV descargado. Ábralo con Excel o Google Sheets.'); }
+});
+let ancho = innerWidth;
+addEventListener('resize', () => { if (Math.abs(innerWidth - ancho) < 8 || !M) return; ancho = innerWidth; clearTimeout(graficar.t); graficar.t = setTimeout(graficar, 150); });
+
+fetch('../app/tiendas/index.json').then(r => r.json()).then(ix => {
+  TIENDAS = ix.tiendas.slice().sort((a, b) => a.area_m2 - b.area_m2);
+  if (!TIENDAS.some(t => t.id === actual)) actual = TIENDAS[0].id;
+  $('#sTienda').innerHTML = TIENDAS.map(t => `<button data-id="${esc(t.id)}" aria-pressed="false">${esc(t.formato)}</button>`).join('');
+  elegir();
+}).catch(() => { $('#main').innerHTML = '<div class="wrap carga">No se pudo cargar el panel. Revise su conexión e intente de nuevo.</div>'; });
+}
+</script>
+</body>
+</html>

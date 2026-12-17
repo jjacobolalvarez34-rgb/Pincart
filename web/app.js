@@ -52,6 +52,9 @@ const project = (v, d = .998) => (v / 1000) * d / (1 - d);
 
 /* ---------- Grafo de pasillos (web/motor-ruta.js) ---------- */
 let MR = null;   // PincartMotor(T, P), se crea en init() cuando llegan los datos
+const MED = PincartMedicion.crear();   // web/medicion.js: eventos anónimos, solo se envían si la persona acepta
+const lugarDe = p => p.pasillo ? 'P' + p.pasillo : 'S' + p.seccion;
+let rutaT0 = 0, finYa = false, busqT = 0;
 const plan = (...a) => MR.plan(...a), toSteps = pl => MR.toSteps(pl), keyOf = p => MR.keyOf(p), lenPts = pts => MR.lenPts(pts);
 
 /* ---------- Dirección: pasillo + tramo ---------- */
@@ -176,6 +179,7 @@ function renderSearch(){
   $('#pSearch').classList.toggle('conQ', !!term);
   const items = D.productos.filter(p => !term || norm(p.nombre + ' ' + p.categoria + ' ' + (p.seccion ? secOf(p.seccion).nombre : '')).includes(term));
   $('#savedWrap').hidden = !!term;
+  clearTimeout(busqT); if (term) busqT = setTimeout(() => MED.busqueda($('#q').value, items.length), 1500);
   if (!items.length){ $('#cat').innerHTML = `<div class="empty"><b>No encontramos “${esc($('#q').value)}”</b>Pruebe con otra palabra o toque una de las sugerencias.</div>`; return; }
   $('#cat').innerHTML = (term ? `<div class="gh"><span>${items.length === 1 ? '1 resultado' : items.length + ' resultados'}</span></div>` : '') +
     groups(items).map(([k, ps]) => ghead(k, ps) + `<ul class="rows">${ps.map(srow).join('')}</ul>`).join('');
@@ -252,7 +256,7 @@ function onClick(e){
   if (d.go) return tab(d.go);
   if (d.show){ sel = d.show; return tab('map', { keepSel: true }); }
   if (d.chk){ const ya = done.has(d.chk); ya ? done.delete(d.chk) : done.add(d.chk); sync(); if (!ya) late($(`[data-chk="${d.chk}"]`), 'pop'); return; }
-  if (d.add){ list.push(d.add); qty[d.add] = 1; }
+  if (d.add){ list.push(d.add); qty[d.add] = 1; MED.agregar(d.add, 1); }
   else if (d.inc) qty[d.inc] = q(d.inc) + 1;
   else if (d.dec){
     if (q(d.dec) > 1) qty[d.dec] = q(d.dec) - 1;
@@ -342,6 +346,7 @@ function renderCard(){
     c.innerHTML = `<div class="sum"><div style="width:44px;height:44px;border-radius:50%;background:var(--g);display:grid;place-items:center;margin-bottom:10px">${I.check.replace('<svg', '<svg style="width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"')}</div><h2>Todo listo, diríjase a las cajas.</h2><p>Las cajas quedan a ${m(R.final.len)}.</p></div>
       <p class="facts">${ok.length === 1 ? '1 recogido' : ok.length + ' recogidos'}${missU.length ? `<span>·</span>${missU.length === 1 ? '1 no encontrado' : missU.length + ' no encontrados'}` : ''}<span>·</span>${m(R.total)}</p>
       <div class="sum"><p>Total estimado <b>${money(ok.reduce((a, p) => a + p.precio * q(p.id), 0))}</b>.${missU.length ? ' No encontró: ' + missU.map(p => esc(p.nombre)).join(', ') + '. Puede preguntar en la caja.' : ''}</p></div>
+      ${preguntaCompartir()}
       <div class="acts"><button class="btn sec" id="prev">Atrás</button><button class="btn" id="again">Nueva compra</button></div>`;
     say('Todo listo, diríjase a las cajas.');
   }
@@ -358,14 +363,30 @@ function renderPill(){
   else if (s < n){ const st = R.steps[s]; $('#pillSmall').textContent = `Parada ${s + 1} de ${n}, ${stopName(st)}`; $('#pillName').textContent = pend(st).map(p => `${p.nombre} (${tramo(p)}, ${p.side})`).join(', ') || 'Parada completa'; got.textContent = pend(st).length > 1 ? 'Ya tengo todo' : 'Ya lo tengo'; }
   else { $('#pillSmall').textContent = 'Recorrido terminado'; $('#pillName').textContent = 'Todo listo, diríjase a las cajas'; }
 }
+// Se pregunta una sola vez, al terminar: es cuando la persona ya vio para qué sirve
+function preguntaCompartir(){
+  if (MED.permiso() !== null) return '';
+  return `<div class="compartir" id="compartir"><p><b>¿Comparte este recorrido con la tienda?</b>Así saben qué buscan sus clientes y no encuentran. Sin su nombre ni su ubicación.</p>
+    <div class="dosb"><button class="btn sec" data-compartir="no">No, gracias</button><button class="btn" data-compartir="si">Compartir</button></div>
+    <button class="link" data-privacidad>Qué se comparte</button></div>`;
+}
+function responderCompartir(v){
+  MED.fijar(v);
+  const c = $('#compartir'); if (!c) return;
+  c.classList.add('hecho');
+  c.innerHTML = `<p>${v === 'si' ? 'Gracias. Puede cambiarlo cuando quiera en Datos y privacidad.' : 'Listo, no se compartió nada y se borró de su celular.'}</p>`;
+  late(c, 'pop');
+  requestAnimationFrame(layoutSheet);
+}
 function go(n){
   const antes = s; s = Math.max(-1, Math.min(R.steps.length, n)); R.notice = '';
+  if (s >= R.steps.length && !finYa){ finYa = true; MED.fin(R.total, (Date.now() - rutaT0) / 1000); }
   drawRoute(); renderCard(); moveMap(); zoomIcon();
   if (s !== antes){ const c = $('#card'); c.style.setProperty('--dx', s > antes ? '18px' : '-18px'); late(c, 'paso'); }
 }
 function collectAll(){
   if (s < 0 || s >= R.steps.length) return;
-  pend(R.steps[s]).forEach(p => { p.st = 'ok'; done.add(p.id); });
+  pend(R.steps[s]).forEach(p => { p.st = 'ok'; done.add(p.id); MED.parada(p.id, lugarDe(p), 'encontrado'); });
   store.set();
   try { navigator.vibrate && navigator.vibrate(12); } catch(_){}
   go(s + 1);
@@ -373,12 +394,13 @@ function collectAll(){
 function toggle(i){
   const p = R.steps[s].items[i]; if (p.st === 'skip') return;
   p.st = p.st === 'ok' ? 'pend' : 'ok'; p.st === 'ok' ? done.add(p.id) : done.delete(p.id); store.set();
+  if (p.st === 'ok') MED.parada(p.id, lugarDe(p), 'encontrado');
   drawRoute(); renderCard();
   if (p.st === 'ok') late($(`#card [data-t="${i}"]`), 'pop');
 }
 function notFound(i){
   const st = R.steps[s], p = st.items[i];
-  p.st = 'skip';
+  p.st = 'skip'; MED.parada(p.id, lugarDe(p), 'no_encontrado');
   const later = R.steps.slice(s + 1).flatMap(x => x.items).filter(x => x.st === 'pend');
   const firstTime = !p.tail;
   const tail = [...later.filter(x => x.tail).map(x => x.id), ...(firstTime ? [p.id] : [])];
@@ -392,26 +414,46 @@ function zoomIcon(){ const z = $('#zoom'), t = follow ? 'Ver toda la tienda' : '
 /* ---------- Ubicación (web/ubicacion.js) ---------- */
 // aqui: el último letrero leído (QR del pasillo o, más adelante, un beacon). La ruta arranca desde ahí y no desde la entrada.
 let UB = null, aqui = null;
+const enLugar = e => e.replace(/^Pasillo/, 'el pasillo');   // "Usted está en el pasillo 3"
 function ubicarAlAbrir(){
   UB = PincartUbicacion.crear(T);
   const c = new URLSearchParams(location.search).get('aqui');
   aqui = c ? UB.desdeCodigo(c) : null;
+  if (aqui) MED.ubicacion(aqui.codigo);
 }
 // Lo llama el lector de QR o los beacons a mitad de camino: rehace lo que falta desde ese punto.
 function reubicar(pos){
   if (!pos || pos.otraTienda) return false;
-  aqui = pos; avisoRed(DATOS.estado());
+  aqui = pos; avisoRed(DATOS.estado()); MED.ubicacion(pos.codigo);
   if (!$('#route').classList.contains('on') || !R || s < 0 || s >= R.steps.length) return true;
   const pend = R.steps.slice(s).flatMap(x => x.items).filter(x => x.st === 'pend');
   const pl = plan(pend.filter(x => !x.tail).map(x => x.id), pos, pend.filter(x => x.tail).map(x => x.id)), nx = toSteps(pl);
   const hechos = R.steps[s].items.filter(x => x.st !== 'pend');
   const antes = R.steps.slice(0, s).concat(hechos.length ? [{ ...R.steps[s], items: hechos }] : []);
   R.steps = antes.concat(nx.steps); R.final = nx.final; s = antes.length;
-  R.notice = `Usted está en ${pos.etiqueta}. Ruta recalculada desde aquí: faltan ${m(remaining())}.`;
+  R.notice = `Usted está en ${enLugar(pos.etiqueta)}. Ruta recalculada desde aquí: faltan ${m(remaining())}.`;
   drawRoute(); renderCard(); moveMap(); say(R.notice);
   return true;
 }
-addEventListener('pincart:aqui', e => reubicar(UB && UB.desdeTexto(e.detail)));
+addEventListener('pincart:aqui', e => leido(e.detail));
+// Texto de un QR (lector de la app o evento externo) -> ubicación, con una respuesta clara en cada caso
+function leido(texto){
+  const pos = UB && UB.desdeTexto(texto);
+  if (!pos){ toast('Ese código no es de un letrero de Pincart.'); return false; }
+  if (pos.otraTienda){ toast('Ese letrero es de otra tienda. Cámbiela en la bienvenida.'); return false; }
+  reubicar(pos);
+  if (!$('#route').classList.contains('on') || !R || s < 0 || s >= R.steps.length) toast(`Usted está en ${enLugar(pos.etiqueta)}. Su ruta arrancará desde aquí.`);
+  return true;
+}
+/* ---------- Lector de letreros (web/lector.js) ---------- */
+function leerLetrero(){
+  PincartLector.leer().then(r => {
+    if (r.texto) leido(r.texto);
+    else if (r.sinLector) toast('Este navegador no lee códigos. Abra la cámara de su celular y apunte al letrero: el enlace abre Pincart en ese pasillo.');
+    else if (r.error === 'permiso') toast('Pincart necesita la cámara para leer el letrero. Permítala en los ajustes del navegador.');
+    else if (r.error) toast('No se pudo abrir la cámara. Intente de nuevo.');
+  });
+}
 
 /* ---------- Vistas ---------- */
 function show(v){ for (const x of document.querySelectorAll('.view')) x.classList.toggle('on', x.id === v); }
@@ -419,6 +461,7 @@ function openRoute(){
   const ids = list.filter(id => !done.has(id)).length ? list.filter(id => !done.has(id)) : list;
   const pl = plan(ids, aqui || T.entrada), st = toSteps(pl);
   R = { ...st, total: pl.total, nn: pl.nn, naive: pl.naive, notice: '' };
+  MED.ruta(pl.total, pl.naive); rutaT0 = Date.now(); finYa = false;
   s = -1; follow = true; sheetState = 'peek'; $('#route').classList.remove('solo'); hideIcon();
   show('route');
   RM.set(RM.all());
@@ -529,41 +572,51 @@ function pista3D(){   // una sola vez por visita: cómo se mueve la cámara
   const h = $('#hint3d'); h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3600);
 }
 /* ---------- Cuenta (opcional; web/cuenta.js) ---------- */
-// Nunca bloquea: "Seguir sin cuenta" siempre está. Mientras no haya servidor, cada intento lo explica sin fingir un envío.
-let cuentaDesde = 'welcome';
+// Nunca bloquea: "Seguir sin cuenta" siempre está. Mientras no haya servidor, cada intento lo explica sin fingir nada.
+let cuentaDesde = 'welcome', privDesde = 'welcome';
 const avisoCuenta = t => { $('#cAviso').innerHTML = t ? `<p class="aviso">${svgI('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>')}<span>${esc(t)}</span></p>` : ''; };
 const PRONTO = 'Las cuentas se activan pronto. Por ahora su lista queda guardada en este celular y puede seguir sin cuenta.';
-function abrirCuenta(){
-  cuentaDesde = $('#app').classList.contains('on') ? 'app' : 'welcome';
-  $('#cInicio').hidden = false; $('#cPasoCodigo').hidden = true; avisoCuenta('');
-  $('#cErrCorreo').textContent = ''; $('#cCorreo').removeAttribute('aria-invalid');
-  show('cuenta');
+const vistaActual = () => ['route', 'app', 'cuenta', 'welcome'].find(v => $('#' + v).classList.contains('on')) || 'welcome';
+function pintarCuenta(){
+  const u = window.PincartCuenta.actual();
+  $('#cInicio').hidden = !!u; $('#cSesion').hidden = !u;
+  if (u){ $('#cNombre').textContent = u.nombre || 'Su cuenta'; $('#cCorreoS').textContent = u.correo || ''; $('#cAv').textContent = (u.nombre || '?').trim().charAt(0).toUpperCase(); }
+  $('#cBorrarZona').innerHTML = '<button class="link peligro" id="cBorrar">Borrar mi cuenta</button>';
+  $('#bCuenta').textContent = u ? 'Mi cuenta' : 'Ingresar';
 }
+function abrirCuenta(){ cuentaDesde = vistaActual(); avisoCuenta(''); pintarCuenta(); show('cuenta'); }
 function cerrarCuenta(){ show(cuentaDesde); }
+function abrirPrivacidad(){
+  privDesde = vistaActual();
+  $('#pvCompartir').checked = MED.permiso() === 'si';
+  pendientesPriv(); show('privacidad'); scrollTo(0, 0);
+}
+function pendientesPriv(){
+  const n = MED.pendientes(), p = MED.permiso();
+  $('#pvPend').textContent = !n ? '' : p === 'si' ? `${n} datos de uso esperan conexión para enviarse.` : `${n} datos de esta visita están solo en su celular hasta que usted decida.`;
+}
 function bindCuenta(){
   const C = window.PincartCuenta;
   $('#bCuenta').addEventListener('click', abrirCuenta);
   $('#cVolver').addEventListener('click', cerrarCuenta);
   $('#cSin').addEventListener('click', () => { show('app'); tab(list.length ? 'list' : 'search'); });
-  for (const b of document.querySelectorAll('[data-prov]')) b.addEventListener('click', () => C.conProveedor(b.dataset.prov).then(r => avisoCuenta(r.ok ? '' : PRONTO)));
-  $('#cFormCorreo').addEventListener('submit', e => {
-    e.preventDefault();
-    const c = $('#cCorreo').value.trim();
-    if (!C.correoValido(c)){ $('#cCorreo').setAttribute('aria-invalid', 'true'); $('#cErrCorreo').textContent = 'Revise el correo: debe ser como nombre@correo.com'; $('#cCorreo').focus(); return; }
-    $('#cCorreo').removeAttribute('aria-invalid'); $('#cErrCorreo').textContent = '';
-    C.pedirCodigo(c).then(r => {
-      if (r.ok){ $('#cA').textContent = c; $('#cInicio').hidden = true; $('#cPasoCodigo').hidden = false; avisoCuenta(''); $('#cCodigo').focus(); }
-      else avisoCuenta(PRONTO);
-    });
+  for (const b of document.querySelectorAll('[data-prov]')) b.addEventListener('click', () => C.conProveedor(b.dataset.prov).then(r => { if (r.ok){ pintarCuenta(); avisoCuenta(''); } else avisoCuenta(PRONTO); }));
+  $('#cSalir').addEventListener('click', () => C.salir().then(() => { pintarCuenta(); avisoCuenta('Cerró sesión. Su lista sigue en este celular.'); }));
+  // Borrar la cuenta: dos pasos, con lo que se pierde dicho antes
+  $('#cBorrarZona').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'cBorrar'){
+      $('#cBorrarZona').innerHTML = '<div class="confirma" role="alertdialog" aria-label="Confirmar"><p>¿Borrar su cuenta y las listas guardadas en ella? No se puede deshacer. La lista de este celular se queda.</p><div class="dosb"><button class="btn sec" id="cNoBorrar">Cancelar</button><button class="btn rojo" id="cSiBorrar">Borrar cuenta</button></div></div>';
+      $('#cNoBorrar').focus();
+    } else if (b.id === 'cNoBorrar') pintarCuenta();
+    else if (b.id === 'cSiBorrar') C.borrar().then(r => { pintarCuenta(); avisoCuenta(r.ok ? 'Su cuenta se borró.' : PRONTO); });
   });
-  $('#cFormCodigo').addEventListener('submit', e => {
-    e.preventDefault();
-    const k = $('#cCodigo').value.replace(/\D/g, '');
-    if (k.length !== 6){ $('#cCodigo').setAttribute('aria-invalid', 'true'); $('#cErrCodigo').textContent = 'El código tiene 6 números.'; return; }
-    C.verificar($('#cA').textContent, k).then(r => { if (r.ok) cerrarCuenta(); else avisoCuenta(r.motivo === 'pronto' ? PRONTO : 'Ese código no sirve. Revise el correo o pida otro.'); });
-  });
-  $('#cCodigo').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.removeAttribute('aria-invalid'); $('#cErrCodigo').textContent = ''; });
-  $('#cOtroCorreo').addEventListener('click', () => { $('#cPasoCodigo').hidden = true; $('#cInicio').hidden = false; $('#cCorreo').focus(); });
+  for (const b of document.querySelectorAll('#cuenta [data-privacidad]')) b.addEventListener('click', abrirPrivacidad);
+  $('#pvVolver').addEventListener('click', () => show(privDesde));
+  $('#pvCompartir').addEventListener('change', e => { MED.fijar(e.target.checked ? 'si' : 'no'); pendientesPriv(); });
+  MED.alCambiar(() => { if ($('#privacidad').classList.contains('on')) pendientesPriv(); });
+  for (const id of ['#bQR', '#bQR2']) $(id).addEventListener('click', leerLetrero);
+  pintarCuenta();
 }
 
 /* ---------- Botón Atrás del celular (web/nativo.js) ---------- */
@@ -572,6 +625,7 @@ addEventListener('pincart:atras', e => {
   const en = id => $('#' + id).classList.contains('on');
   if (en('route')){ e.preventDefault(); $('#back').click(); }
   else if (en('cuenta')){ e.preventDefault(); cerrarCuenta(); }
+  else if (en('privacidad')){ e.preventDefault(); show(privDesde); }
   else if (en('app')){ e.preventDefault(); show('welcome'); }
 });
 
@@ -579,6 +633,7 @@ addEventListener('pincart:atras', e => {
 function init(data){
   D = data; T = D.tienda; for (const p of D.productos) P[p.id] = p;
   MR = PincartMotor(T, P);
+  MED.iniciar(T.id, PincartMedicion.origenDe(location, document.referrer));
   ubicarAlAbrir();
   $('#boot').textContent = '';
   const sv = store.get(); list = (sv.list || []).filter(id => P[id]); qty = sv.qty || {}; done = new Set((sv.done || []).filter(id => list.includes(id)));
@@ -599,7 +654,7 @@ function init(data){
   $('#saved').addEventListener('click', e => {
     const b = e.target.closest('[data-list]'); if (!b) return;
     const l = D.listas.find(x => x.id === b.dataset.list), before = snap();
-    for (const id of l.productos) if (!list.includes(id)){ list.push(id); qty[id] = 1; }
+    for (const id of l.productos) if (!list.includes(id)){ list.push(id); qty[id] = 1; MED.agregar(id, 1); }
     const n = list.length - before.list.length;
     tab('list'); sync();
     toast(n ? `Se agregaron ${n} productos de “${l.nombre}”` : 'Esos productos ya estaban en su lista', n ? before : null);
@@ -630,6 +685,8 @@ function init(data){
     if (b.id === 'got') collectAll();
     if (b.id === 'prev') go(s - 1);
     if (b.id === 'again'){ list = []; qty = {}; done = new Set(); show('app'); tab('search'); sync(); }
+    if (b.dataset.compartir) responderCompartir(b.dataset.compartir);
+    if (b.dataset.privacidad != null) abrirPrivacidad();
   });
   bindSheet();
   bindCuenta();
@@ -653,7 +710,7 @@ function avisoRed(e){
   const f = e.fecha ? new Date(e.fecha) : null, dd = f ? String(f.getDate()).padStart(2, '0') + '/' + String(f.getMonth() + 1).padStart(2, '0') : '';
   const txt = dd ? 'Sin conexión · usando datos guardados del ' + dd : 'Sin conexión · usando los datos guardados';
   const b = $('#sinRed'); if (b){ b.querySelector('span').textContent = txt; b.hidden = !e.sinRed; }
-  const w = $('#wModo'); if (w){ w.textContent = e.sinRed ? txt : aqui ? 'Usted está en ' + aqui.etiqueta.replace(/^Pasillo/, 'el pasillo') : 'Modo tienda activo'; w.parentNode.classList.toggle('off', e.sinRed); }
+  const w = $('#wModo'); if (w){ w.textContent = e.sinRed ? txt : aqui ? 'Usted está en ' + enLugar(aqui.etiqueta) : 'Modo tienda activo'; w.parentNode.classList.toggle('off', e.sinRed); }
 }
 DATOS.alCambiar(avisoRed);
 DATOS.indice('tiendas/index.json').then(ix => {

@@ -128,18 +128,76 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 #cuenta .prov{display:grid;gap:var(--s3)}
 #cuenta .o{display:flex;align-items:center;gap:var(--s3);margin:var(--s5) 0 var(--s4);font-size:13px;color:var(--mut)}
 #cuenta .o::before,#cuenta .o::after{content:"";flex:1;height:1px;background:var(--line)}
-.campo{display:grid;gap:6px;margin-bottom:var(--s4)}
-.campo span{font-size:14px;font-weight:600}
-.campo input{height:50px;border:1px solid #CBD2CE;border-radius:10px;padding:0 var(--s4);font:400 16px var(--f);color:var(--ink);background:#fff;outline:none;-webkit-appearance:none}
-.campo input:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
-.campo input[aria-invalid=true]{border-color:var(--red)}
-.campo .err{font-size:13px;color:var(--red);min-height:0}
-#cCodigo{letter-spacing:.4em;font-weight:600;text-align:center}
 .aviso{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:10px;background:var(--gl);color:var(--g2);font-size:14px;animation:sube .3s cubic-bezier(.2,.8,.2,1) both}
 .aviso .ic{flex:none;width:20px;height:20px;margin-top:1px}
 #cuenta .pie{margin-top:auto;padding-top:var(--s5);display:grid;gap:var(--s2);text-align:center}
 #cuenta .pie p{margin:0;font-size:13px;color:var(--mut)}
 #cuenta [data-paso]{animation:entra .3s cubic-bezier(.2,.8,.2,1) both}
+/* Botones de proveedor: Apple negro y Google blanco, como piden sus guías de marca (sus logos son la excepción a los tokens) */
+.prov .btn{gap:10px}
+.prov-a{background:#000;color:#fff}.prov-a:active{background:#1F1F1F}
+.prov-g{background:#fff;color:#1F1F1F;box-shadow:inset 0 0 0 1px #747775}.prov-g:active{background:var(--band)}
+.logo-prov{width:20px;height:20px;flex:none}
+.legal{margin:var(--s4) 0 0;font-size:13px;color:var(--mut);max-width:36ch}
+.quien{display:flex;align-items:center;gap:var(--s3);margin:var(--s4) 0}
+.quien .av{width:48px;height:48px;border-radius:50%;background:var(--gl);color:var(--g);display:grid;place-items:center;font-weight:700;font-size:20px}
+.quien b{display:block}.quien span{color:var(--mut);font-size:14px}
+.borrar{margin-top:var(--s3);text-align:center}
+.link.peligro{color:var(--red)}
+.confirma{margin-top:var(--s3);padding:var(--s4);border-radius:12px;background:#FDF0EF;text-align:left;animation:sube .3s cubic-bezier(.2,.8,.2,1) both}
+.confirma p{margin:0 0 var(--s3);font-size:15px}
+.confirma .dosb{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.btn.rojo{background:var(--red);color:#fff}
+#cuenta .pie p .link{display:inline-flex;align-items:center;min-height:44px;padding:0;font-size:13px;vertical-align:middle}
+/* Datos y privacidad */
+#privacidad.on{display:block;min-height:100dvh;padding:calc(var(--s3) + var(--safe-t)) var(--s5) calc(var(--s6) + var(--safe-b));max-width:560px;margin:0 auto}
+#privacidad .top{display:flex;margin:0 -8px var(--s5)}
+#privacidad .top button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;font-weight:600}
+#privacidad h1{font-size:28px;margin:0 0 var(--s2)}
+#privacidad h2{font-size:17px;margin:var(--s6) 0 var(--s2)}
+#privacidad .sub{margin:0 0 var(--s5);color:var(--mut)}
+#privacidad>*{animation:sube .4s cubic-bezier(.2,.8,.2,1) backwards}
+#privacidad>:nth-child(n+3){animation-delay:.05s}#privacidad>:nth-child(n+5){animation-delay:.1s}
+.interruptor{position:relative;display:flex;align-items:center;gap:var(--s4);padding:var(--s4);border-radius:14px;background:var(--band);cursor:pointer}
+.interruptor span{flex:1}.interruptor small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.interruptor input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.interruptor i{flex:none;position:relative;width:52px;height:32px;border-radius:16px;background:#C9D2CC;transition:background .2s}
+.interruptor i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.interruptor input:checked+i{background:var(--g)}.interruptor input:checked+i::after{transform:translateX(20px)}
+.interruptor input:focus-visible+i{outline:2px solid var(--g);outline-offset:2px}
+.pvPend{margin:var(--s2) 0 0;font-size:13px;color:var(--mut);min-height:1em}
+.pvl{list-style:none;margin:0;padding:0}
+.pvl li{position:relative;padding:10px 0 10px 28px;border-bottom:1px solid var(--line);font-size:15px}
+.pvl li::before{content:"";position:absolute;left:2px;top:15px;width:14px;height:8px;border:solid var(--g);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.pvl.no li::before{width:14px;height:0;top:21px;border-width:2px 0 0;border-color:var(--mut);transform:none}
+#privacidad .nota{margin-top:var(--s5);font-size:14px;color:var(--mut)}
+/* Pregunta al final del recorrido */
+.compartir{margin:var(--s4) 0 0;padding:var(--s4);border-radius:14px;background:var(--gl);animation:sube .35s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.compartir p{margin:0 0 var(--s3);font-size:15px;color:var(--g2)}
+.compartir p b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.compartir .dosb{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.compartir .btn{min-height:46px}
+.compartir .link{margin-top:var(--s2);font-size:14px}
+.compartir.hecho{background:var(--band)}.compartir.hecho p{margin:0;color:var(--mut)}
+/* Botón y pantalla del lector de letreros */
+.tbar{justify-content:flex-start}.tbar .store{margin-left:auto}
+.qrb{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--band);color:var(--ink);transition:transform .12s}
+.qrb:active{transform:scale(.94)}.qrb .ic{width:22px;height:22px}
+.lector{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0B100D;opacity:0;transition:opacity .2s}
+.lector[hidden]{display:none}.lector.on{opacity:1}
+.lector video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lector .marco{position:relative;width:min(68vw,280px);aspect-ratio:1/1;border-radius:22px;box-shadow:0 0 0 100vmax rgba(11,16,13,.55);transform:scale(.92);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.lector.on .marco{transform:none}
+.lector .marco i{position:absolute;width:44px;height:44px;border:4px solid #fff}
+.lector .marco i:nth-child(1){left:-2px;top:-2px;border-width:4px 0 0 4px;border-radius:22px 0 0 0}
+.lector .marco i:nth-child(2){right:-2px;top:-2px;border-width:4px 4px 0 0;border-radius:0 22px 0 0}
+.lector .marco i:nth-child(3){left:-2px;bottom:-2px;border-width:0 0 4px 4px;border-radius:0 0 0 22px}
+.lector .marco i:nth-child(4){right:-2px;bottom:-2px;border-width:0 4px 4px 0;border-radius:0 0 22px 0}
+.lector .marco b{position:absolute;left:12%;right:12%;top:12%;height:2px;border-radius:1px;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:barre 2s ease-in-out infinite alternate}
+@keyframes barre{to{top:88%}}
+.lector p{position:absolute;left:var(--s5);right:var(--s5);top:calc(18% - 40px + var(--safe-t));margin:0;text-align:center;color:#fff;font-size:17px;font-weight:600}
+.lector .btn{position:absolute;left:50%;bottom:calc(var(--s6) + var(--safe-b));transform:translateX(-50%);min-width:180px}
+.btn.claro{background:#fff;color:var(--ink)}
 </style>
 <section id="cuenta" class="view" aria-labelledby="cTitulo">
   <div class="top"><button id="cVolver"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver</button></div>
@@ -147,26 +205,34 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
     <h1 id="cTitulo">Guarde sus listas en su cuenta</h1>
     <p class="sub">Así las tiene en cualquier celular y no se pierden si cambia de teléfono.</p>
     <div class="prov">
-      <button class="btn sec w" data-prov="google">Continuar con Google</button>
-      <button class="btn sec w" data-prov="apple">Continuar con Apple</button>
+      <button class="btn w prov-a" data-prov="apple"><svg viewBox="0 0 24 24" aria-hidden="true" class="logo-prov"><path fill="currentColor" d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.22-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.79 2.24 1.12-.05 1.54-.72 2.89-.72 1.35 0 1.73.72 2.91.7 1.2-.02 1.96-1.09 2.7-2.17.85-1.24 1.2-2.45 1.22-2.51-.03-.01-2.33-.9-2.33-3.6zM14.15 6.02c.62-.75 1.03-1.78.92-2.82-.89.04-1.96.59-2.6 1.34-.57.66-1.07 1.71-.93 2.73.99.08 2-.5 2.61-1.25z"/></svg>Continuar con Apple</button>
+      <button class="btn w prov-g" data-prov="google"><svg viewBox="0 0 24 24" aria-hidden="true" class="logo-prov"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.9l-3.88-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.95H1.27v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.6H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.4l4.01-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44A11.94 11.94 0 0 0 12 0 12 12 0 0 0 1.27 6.6l4.01 3.11C6.22 6.88 8.87 4.77 12 4.77z"/></svg>Continuar con Google</button>
     </div>
-    <p class="o">o con su correo</p>
-    <form id="cFormCorreo" novalidate>
-      <label class="campo"><span>Correo electrónico</span><input id="cCorreo" type="email" inputmode="email" autocomplete="email" enterkeyhint="send" placeholder="nombre@correo.com" aria-describedby="cErrCorreo"><em class="err" id="cErrCorreo" aria-live="polite"></em></label>
-      <button class="btn w" type="submit">Recibir un código</button>
-    </form>
+    <p class="legal">Pincart recibe su nombre y su correo solo para guardar sus listas. No los une con lo que usted busca en la tienda.</p>
   </div>
-  <div data-paso="codigo" id="cPasoCodigo" hidden>
-    <h1>Revise su correo</h1>
-    <p class="sub">Le enviamos un código de 6 números a <b id="cA"></b>. Escríbalo aquí.</p>
-    <form id="cFormCodigo" novalidate>
-      <label class="campo"><span>Código</span><input id="cCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" enterkeyhint="done" aria-describedby="cErrCodigo"><em class="err" id="cErrCodigo" aria-live="polite"></em></label>
-      <button class="btn w" type="submit">Entrar</button>
-    </form>
-    <button class="link" id="cOtroCorreo">Usar otro correo</button>
+  <div data-paso="sesion" id="cSesion" hidden>
+    <h1>Su cuenta</h1>
+    <div class="quien"><span class="av" id="cAv" aria-hidden="true"></span><div><b id="cNombre"></b><span id="cCorreoS"></span></div></div>
+    <p class="sub">Sus listas se guardan en su cuenta y aparecen en cualquier celular donde entre.</p>
+    <button class="btn sec w" id="cSalir">Cerrar sesión</button>
+    <div class="borrar" id="cBorrarZona"><button class="link peligro" id="cBorrar">Borrar mi cuenta</button></div>
   </div>
   <div id="cAviso" role="status"></div>
-  <div class="pie"><button class="btn sec w" id="cSin">Seguir sin cuenta</button><p>Sin cuenta, su lista queda guardada en este celular.</p></div>
+  <div class="pie"><button class="btn sec w" id="cSin">Seguir sin cuenta</button><p>Sin cuenta, su lista queda guardada en este celular. <button class="link" data-privacidad>Datos y privacidad</button></p></div>
+</section>
+
+<!-- Datos y privacidad (dentro de la app) -->
+<section id="privacidad" class="view" aria-labelledby="pvTitulo">
+  <div class="top"><button id="pvVolver"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Volver</button></div>
+  <h1 id="pvTitulo">Datos y privacidad</h1>
+  <p class="sub">Pincart funciona sin cuenta y sin pedirle datos personales.</p>
+  <label class="interruptor"><span><b>Compartir mis recorridos con la tienda</b><small>Sin su nombre ni su ubicación. Ayuda a que sepan qué falta y dónde.</small></span><input type="checkbox" role="switch" id="pvCompartir"><i aria-hidden="true"></i></label>
+  <p class="pvPend" id="pvPend" aria-live="polite"></p>
+  <h2>Lo que se registra en la tienda</h2>
+  <ul class="pvl si"><li>Lo que busca y si lo encontró</li><li>Los productos que agrega a su lista</li><li>En qué pasillo tocó “No lo encontré”</li><li>Los metros y minutos del recorrido</li></ul>
+  <h2>Lo que nunca se guarda</h2>
+  <ul class="pvl no"><li>Su nombre, correo o teléfono junto a lo que busca</li><li>Dónde está usted fuera del supermercado</li><li>Fotos: la cámara solo lee el código del letrero</li></ul>
+  <p class="nota">El supermercado solo ve sumas por día, nunca una visita por separado. Los datos se borran a los 13 meses.</p>
 </section>
 
 <!-- App: Buscar, Mi lista, Mapa -->
@@ -279,7 +345,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 @keyframes draw{to{stroke-dashoffset:0}}
 </style>
 <section id="app" class="view">
-  <header class="tbar"><div class="brand" id="brandA"></div><span class="store"><i></i><span id="tStore"></span></span></header>
+  <header class="tbar"><div class="brand" id="brandA"></div><span class="store"><i></i><span id="tStore"></span></span><button class="qrb" id="bQR" aria-label="Leer el letrero del pasillo" title="Leer letrero"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v4a1 1 0 0 1-1 1h-4M17 3h2a2 2 0 0 1 2 2v2M17 8V7M21 17v2a2 2 0 0 1-2 2h-2M3 7V5a2 2 0 0 1 2-2h2M7 17h.01M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></svg></button></header>
   <p id="sinRed" class="sinred" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.5-1.8M1.4 9a15 15 0 0 1 4.5-2.9M22.6 9A15 15 0 0 0 10.7 5M12 20h.01"/></svg><span></span></p>
 
   <div class="pane" id="pSearch">
@@ -316,6 +382,8 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 #map{position:absolute;left:0;right:var(--panel,0px);top:0;bottom:max(0px,calc(var(--peek) - 16px))}
 .float{position:absolute;z-index:3;top:calc(var(--s3) + var(--safe-t));left:var(--s3);right:calc(var(--panel,0px) + var(--s3));display:flex;gap:var(--s2);justify-content:space-between;pointer-events:none}
 .float div{display:flex;gap:var(--s2)}
+.float .fab{white-space:nowrap}
+@media (max-width:380px){.float,.float div{gap:6px}.float .fab:not(.i){padding:0 12px}}
 .fab{pointer-events:auto;min-height:44px;min-width:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(23,32,27,.16);font-weight:600;font-size:15px}
 .fab.i{padding:0}
 .fab .ic{width:20px;height:20px}
@@ -409,7 +477,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
   <p id="hint3d">Arrastre para girar · pellizque para acercar</p>
   <div class="float">
     <div><button class="fab" id="back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Mi lista</button></div>
-    <div><button class="fab i" id="zoom"></button><button class="fab" id="b3d">3D</button><button class="fab i" id="hide"></button></div>
+    <div><button class="fab i" id="bQR2" aria-label="Leer el letrero del pasillo" title="Leer letrero"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12v4a1 1 0 0 1-1 1h-4M17 3h2a2 2 0 0 1 2 2v2M17 8V7M21 17v2a2 2 0 0 1-2 2h-2M3 7V5a2 2 0 0 1 2-2h2M7 17h.01M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></svg></button><button class="fab i" id="zoom"></button><button class="fab" id="b3d">3D</button><button class="fab i" id="hide"></button></div>
   </div>
   <div id="sheet">
     <div id="head"><span class="grab" aria-hidden="true"></span><div id="card"></div></div>
@@ -419,12 +487,20 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
   <p class="sr" aria-live="polite" id="say"></p>
 </section>
 
+<div id="lector" class="lector" hidden role="dialog" aria-modal="true" aria-label="Leer el letrero del pasillo">
+  <video playsinline muted aria-hidden="true"></video>
+  <div class="marco" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+  <p data-msg role="status"></p>
+  <button class="btn claro" data-cerrar>Cancelar</button>
+</div>
 <script src="nativo.js"></script>
 <script src="cuenta.js"></script>
 <script src="colores.js"></script>
 <script src="iconos.js"></script>
 <script src="datos.js"></script>
 <script src="ubicacion.js"></script>
+<script src="medicion.js"></script>
+<script src="lector.js"></script>
 <script src="motor-ruta.js"></script>
 <script src="app.js"></script>
 </body>

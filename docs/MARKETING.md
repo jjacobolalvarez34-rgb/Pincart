@@ -22,7 +22,8 @@ Pincart es una app para el celular que le muestra a la persona en qué pasillo e
 - Es una **demostración**. Las dos tiendas son **ficticias**: "Supermercado La Floresta" (Medellín, unos 3.500 m²) e "Hipermercado Gran Plaza" (Bogotá, unos 13.000 m²). Los productos, precios y planos son inventados.
 - No hay convenios con ninguna cadena. No hay usuarios ni cifras de uso.
 - La app de Android y iPhone está en construcción; hoy se prueba en el navegador del celular.
-- Las cuentas (iniciar sesión) aún no están activas. Sin cuenta, la lista queda en el celular.
+- Las cuentas (entrar con Google o con Apple) aún no están activas. Sin cuenta, la lista queda en el celular.
+- El panel para supermercados es una **demostración con datos simulados** (`/panel/`). No hay tiendas usándolo.
 
 ## Lo que sí se puede decir
 - "Le muestra en qué pasillo está cada producto."
@@ -31,12 +32,17 @@ Pincart es una app para el celular que le muestra a la persona en qué pasillo e
 - "Pasillo y tramo, siempre igual en la lista, el mapa y el recorrido."
 - Ejemplo de la demo, **siempre marcado como ejemplo**: en la tienda de prueba más grande, una lista de 20 productos se recorre en 514 m con la ruta de Pincart, frente a 1.007 m siguiendo la lista en el orden en que se escribió.
 
+- Para supermercados, siempre como demostración: "Sepa qué buscan sus clientes y no encuentran", "en qué pasillo no encuentran los productos", "resumen semanal en PDF, Excel o JSON".
+- Privacidad: "No guarda su nombre junto a lo que busca", "no usa GPS", "solo se comparte si usted acepta, al terminar el recorrido".
+
 ## Lo que no se puede decir
 - Nombres, logos o fotos de cadenas reales (Éxito, Jumbo, Olímpica, D1, Ara, Carulla, Makro u otras) ni dar a entender alianzas.
 - Porcentajes de ahorro de tiempo o dinero como si fueran medidos con personas reales.
 - "Gratis", "disponible en Google Play / App Store", "miles de usuarios" o cualquier dato que no exista todavía.
 - Que usa GPS o ubicación exacta: la posición es la última parada confirmada o el último letrero QR escaneado. Los beacons son un plan, no una función.
 - Que ya hay letreros QR en tiendas: solo existe la función en la demo.
+- Cifras del panel demo (visitas, "pan sin gluten 34 veces", porcentajes) como si fueran reales: son simuladas.
+- Que Pincart "vende" o "monetiza" datos: no lo hace y no se debe insinuar.
 
 ## A quién le habla
 - **Quien hace el mercado de la casa** (principal): 25 a 55 años, compra semanal o quincenal en supermercado grande, con el celular en una mano y el carrito en la otra. Quiere salir rápido y no olvidar nada.
