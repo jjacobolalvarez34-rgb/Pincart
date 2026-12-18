@@ -180,7 +180,7 @@ function renderSearch(){
   const items = D.productos.filter(p => !term || PincartBusqueda.coincide(p, q, p.seccion ? secOf(p.seccion).nombre : ''));
   $('#savedWrap').hidden = !!term;
   clearTimeout(busqT); if (term) busqT = setTimeout(() => MED.busqueda($('#q').value, items.length), 1500);
-  if (!items.length){ $('#cat').innerHTML = `<div class="empty"><b>No encontramos “${esc($('#q').value)}”</b>Pruebe con otra palabra o toque una de las sugerencias.${MED.permiso() === 'si' ? '<span class="aviso">Le avisamos a la tienda que lo busca.</span>' : ''}</div>`; return; }
+  if (!items.length){ $('#cat').innerHTML = `<div class="empty"><b>No encontramos “${esc($('#q').value)}”</b>Pruebe con otra palabra o toque una de las sugerencias.${MED.permiso() === 'si' ? '<span class="aviso">Le avisamos a la tienda que lo busca.</span>' : MED.permiso() === null ? '<span class="aviso">Si comparte sus datos de uso, le avisamos a la tienda que lo busca.</span>' : ''}</div>`; return; }
   $('#cat').innerHTML = (term ? `<div class="gh"><span>${items.length === 1 ? '1 resultado' : items.length + ' resultados'}</span></div>` : '') +
     groups(items).map(([k, ps]) => ghead(k, ps) + `<ul class="rows">${ps.map(srow).join('')}</ul>`).join('');
 }
@@ -476,7 +476,8 @@ function openRoute(){
   if (vista3d && hayWebGL) verVista(true);
 }
 /* ---------- Panel: abierto, asomado u oculto ---------- */
-const sideMQ = matchMedia('(orientation: landscape) and (min-width: 600px)');
+// Hoja al costado solo en celulares y tabletas en horizontal; en computador la app va en el marco de celular
+const sideMQ = matchMedia('(orientation: landscape) and (min-width: 600px) and (max-width: 719px), (orientation: landscape) and (min-width: 600px) and (max-height: 599px)');
 let ty = 0, stopSheet = () => {}, sheetState = 'peek';
 const sheet = () => $('#sheet');
 const peekTy = () => sheet().offsetHeight - $('#head').offsetHeight;
