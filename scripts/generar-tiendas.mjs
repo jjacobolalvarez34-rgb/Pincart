@@ -132,7 +132,7 @@ function generar(plano) {
         }
       }
       const c = cat.categorias[p.categoria];
-      productos.push({ id: p.id, nombre: p.nombre, categoria: c.nombre, tipo: c.tipo, precio: p.precio, icono: p.icono, imagen: p.imagen ?? null, ...u, x: r2(x), y: r2(y) });
+      productos.push({ id: p.id, nombre: p.nombre, categoria: c.nombre, tipo: c.tipo, precio: p.precio, icono: p.icono, imagen: p.imagen ?? null, ...(p.sinonimos ? { sinonimos: p.sinonimos } : {}), ...u, x: r2(x), y: r2(y) });
     });
   }
   productos.sort((p, q) => +p.id.slice(1) - +q.id.slice(1));

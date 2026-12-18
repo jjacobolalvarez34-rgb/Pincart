@@ -21,7 +21,7 @@ export function semilla() {
   const precioCat = new Map(cat.productos.map(p => [p.id, p.precio]));
   const l = ['-- Generado por scripts/base-datos.mjs desde datos/ y web/tiendas/. No editar a mano.', 'BEGIN TRANSACTION;'];
   for (const [id, c] of Object.entries(cat.categorias)) l.push(fila('categorias', { id, nombre: c.nombre, tipo: c.tipo }));
-  for (const p of cat.productos) l.push(fila('productos', { id: p.id, nombre: p.nombre, categoria_id: p.categoria, precio: p.precio, icono: p.icono, imagen: p.imagen }));
+  for (const p of cat.productos) l.push(fila('productos', { id: p.id, nombre: p.nombre, categoria_id: p.categoria, precio: p.precio, icono: p.icono, imagen: p.imagen, sinonimos: p.sinonimos ? JSON.stringify(p.sinonimos) : null }));
   for (const t of ix.tiendas) {
     const D = leerJSON('web/' + t.archivo), T = D.tienda;
     l.push(fila('tiendas', {
@@ -59,9 +59,9 @@ export function exportarTienda(db, id) {
     cajas: { x: t.cajas_x, y: t.cajas_y, zona: { x: t.cajas_zona_x, y: t.cajas_zona_y, w: t.cajas_zona_w, h: t.cajas_zona_h }, cantidad: t.cajas_cantidad },
     corredores: todas('SELECT * FROM corredores WHERE tienda_id = ? ORDER BY orden').map(c => [[c.x1, c.y1], [c.x2, c.y2]])
   };
-  const productos = todas(`SELECT p.id, p.nombre, c.nombre AS categoria, c.tipo, COALESCE(u.precio, p.precio) AS precio, p.icono, p.imagen, u.pasillo, u.seccion, u.x, u.y
+  const productos = todas(`SELECT p.id, p.nombre, c.nombre AS categoria, c.tipo, COALESCE(u.precio, p.precio) AS precio, p.icono, p.imagen, p.sinonimos, u.pasillo, u.seccion, u.x, u.y
     FROM ubicaciones u JOIN productos p ON p.id = u.producto_id JOIN categorias c ON c.id = p.categoria_id WHERE u.tienda_id = ? ORDER BY u.orden`)
-    .map(p => ({ id: p.id, nombre: p.nombre, categoria: p.categoria, tipo: p.tipo, precio: p.precio, icono: p.icono, imagen: p.imagen, ...(p.pasillo !== null ? { pasillo: p.pasillo } : { seccion: p.seccion }), x: p.x, y: p.y }));
+    .map(p => ({ id: p.id, nombre: p.nombre, categoria: p.categoria, tipo: p.tipo, precio: p.precio, icono: p.icono, imagen: p.imagen, ...(p.sinonimos ? { sinonimos: JSON.parse(p.sinonimos) } : {}), ...(p.pasillo !== null ? { pasillo: p.pasillo } : { seccion: p.seccion }), x: p.x, y: p.y }));
   const items = todas('SELECT lista_id, producto_id FROM lista_productos WHERE tienda_id = ? ORDER BY lista_id, orden');
   const listas = todas('SELECT id, nombre FROM listas WHERE tienda_id = ? ORDER BY orden').map(ls => ({ id: ls.id, nombre: ls.nombre, productos: items.filter(i => i.lista_id === ls.id).map(i => i.producto_id) }));
   return { version: t.version, tienda, productos, listas };

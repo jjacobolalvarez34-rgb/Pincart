@@ -175,12 +175,12 @@ function control(p){
 const priceOf = p => list.includes(p.id) && q(p.id) > 1 ? `${money(p.precio * q(p.id))} (${money(p.precio)} c/u)` : money(p.precio);
 const srow = p => `<li class="row">${thumb(p)}<div class="t"><b>${esc(p.nombre)}</b><span>${addrSm(p)}${priceOf(p)}</span></div>${control(p)}</li>`;
 function renderSearch(){
-  const term = norm($('#q').value.trim());
+  const q = $('#q').value.trim(), term = norm(q);
   $('#pSearch').classList.toggle('conQ', !!term);
-  const items = D.productos.filter(p => !term || norm(p.nombre + ' ' + p.categoria + ' ' + (p.seccion ? secOf(p.seccion).nombre : '')).includes(term));
+  const items = D.productos.filter(p => !term || PincartBusqueda.coincide(p, q, p.seccion ? secOf(p.seccion).nombre : ''));
   $('#savedWrap').hidden = !!term;
   clearTimeout(busqT); if (term) busqT = setTimeout(() => MED.busqueda($('#q').value, items.length), 1500);
-  if (!items.length){ $('#cat').innerHTML = `<div class="empty"><b>No encontramos “${esc($('#q').value)}”</b>Pruebe con otra palabra o toque una de las sugerencias.</div>`; return; }
+  if (!items.length){ $('#cat').innerHTML = `<div class="empty"><b>No encontramos “${esc($('#q').value)}”</b>Pruebe con otra palabra o toque una de las sugerencias.${MED.permiso() === 'si' ? '<span class="aviso">Le avisamos a la tienda que lo busca.</span>' : ''}</div>`; return; }
   $('#cat').innerHTML = (term ? `<div class="gh"><span>${items.length === 1 ? '1 resultado' : items.length + ' resultados'}</span></div>` : '') +
     groups(items).map(([k, ps]) => ghead(k, ps) + `<ul class="rows">${ps.map(srow).join('')}</ul>`).join('');
 }
@@ -319,7 +319,7 @@ function renderCard(){
     const mins = Math.max(1, Math.round((R.total / .8 + all.length * 20) / 60)), saved = R.naive - R.total;
     c.innerHTML = `<div class="sum"><h2>Su ruta está lista</h2><p>${n === 1 ? '1 parada' : n + ' paradas'} de la entrada a las cajas. Los productos de un mismo pasillo van juntos.</p></div>
       <p class="facts">${all.length === 1 ? '1 producto' : all.length + ' productos'}<span>·</span>${m(R.total)}<span>·</span>unos ${mins} min</p>
-      ${saved > 1 ? `<p class="gain">${I.route}<span>Esta ruta le ahorra <b>${m(saved)}</b> frente a recorrer la tienda en el orden de su lista.</span></p>` : ''}
+      ${saved > 1 ? `<p class="gain">${I.route}<span>En el orden de su lista serían <b>${m(R.naive)}</b>. Esta ruta le ahorra ${m(saved)}.</span></p>` : ''}
       <div class="sum"><p>Total estimado <b>${money(total())}</b></p></div>
       <div class="acts"><button class="btn w" id="start">Empezar recorrido</button></div>`;
     say(`Su ruta está lista: ${all.length} productos en ${n} paradas, ${m(R.total)}.`);

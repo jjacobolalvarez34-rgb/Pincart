@@ -46,3 +46,18 @@ for (const { id, datos: D } of tiendas()) {
     assert.ok(Date.now() - t0 < 2000, `tardó ${Date.now() - t0} ms`);
   });
 }
+
+// El "ahorro" que muestra la app es la ruta en el orden de la lista menos la ruta de Pincart.
+// Se recalcula aparte, tramo por tramo, para que no dependa de cómo el motor arma su matriz.
+for (const { id, datos: D } of tiendas()) {
+  const T = D.tienda, M = motor(T, D.productos), P = Object.fromEntries(D.productos.map(p => [p.id, p]));
+  for (const l of D.listas) test(`${id}: el orden de la lista "${l.nombre}" se mide bien y nunca gana a Pincart`, () => {
+    const r = M.plan(l.productos, T.entrada);
+    let desde = T.entrada, aparte = 0;
+    for (const pid of l.productos) { aparte += M.plan([pid], desde).total - M.plan([], P[pid]).total; desde = { x: P[pid].x, y: P[pid].y }; }
+    aparte += M.plan([], desde).total;
+    assert.ok(Math.abs(aparte - r.naive) < 0.5, `orden de la lista: motor ${r.naive.toFixed(1)} m, recalculado ${aparte.toFixed(1)} m`);
+    assert.ok(r.naive >= r.total - 0.01, 'el orden de la lista no puede ser más corto que la ruta óptima');
+    assert.notEqual(Math.round(r.naive - r.total), Math.round(r.naive), 'el ahorro no puede ser igual al largo de la lista');
+  });
+}

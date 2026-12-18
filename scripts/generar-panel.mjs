@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esquema, semilla, abrir } from './base-datos.mjs';
+import '../web/busqueda.js';   // la misma búsqueda de la app (globalThis.PincartBusqueda)
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const leer = r => readFileSync(join(raiz, r), 'utf8');
@@ -42,8 +43,10 @@ const dosDig = n => String(n).padStart(2, '0');
 
 export function simular(D, semillaN){
   const r = azar(semillaN), T = D.tienda, P = D.productos, M = motor(T, P);
-  const nombres = P.map(p => normal(p.nombre));
-  const resultados = t => { const w = normal(t).split(' '); return nombres.filter(n => w.every(x => n.includes(x))).length; };
+  // Una búsqueda "sin resultado" es la que tampoco encontraría la app (con sinónimos y sin tildes)
+  const secNombre = Object.fromEntries(T.secciones.map(s => [s.id, s.nombre]));
+  const memo = new Map();   // el mismo término se busca miles de veces: se calcula una sola
+  const resultados = t => { if (!memo.has(t)) memo.set(t, P.filter(p => globalThis.PincartBusqueda.coincide(p, t, p.seccion ? secNombre[p.seccion] : '')).length); return memo.get(t); };
   const pedidos = PEDIDOS.filter(([t]) => resultados(t) === 0);
   const demanda = P.map(p => (DEMANDA[p.tipo] ?? .4) * (.4 + r() * 1.2));
   const lugarDe = p => p.pasillo ? 'P' + p.pasillo : 'S' + p.seccion;
