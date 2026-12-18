@@ -20,7 +20,8 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   try { r = new TH.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) {}
   if (!r || !r.getContext()) return null;
   r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-  const FONDO = 0xF1F4F2;
+  // opts.noche: la tienda de noche para la entrada de la landing (fondo tinta, piso oscuro y ruta en lima)
+  const NOCHE = !!opts.noche, FONDO = NOCHE ? 0x15211B : 0xF1F4F2;
   r.setClearColor(FONDO);
   const el = r.domElement; el.className = 'g3d'; host.appendChild(el);
 
@@ -70,16 +71,16 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   // ---------- Piso con baldosas ----------
   {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-    x.fillStyle = '#F6F7F5'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#E3E7E4'; x.lineWidth = 2; x.strokeRect(1, 1, 126, 126);
+    x.fillStyle = NOCHE ? '#22302A' : '#F6F7F5'; x.fillRect(0, 0, 128, 128); x.strokeStyle = NOCHE ? '#2C3C34' : '#E3E7E4'; x.lineWidth = 2; x.strokeRect(1, 1, 126, 126);
     const t = guardar(new TH.CanvasTexture(c)); t.wrapS = t.wrapT = TH.RepeatWrapping; t.repeat.set(W / 4, H / 4); t.colorSpace = TH.SRGBColorSpace; t.anisotropy = 4;
     const piso = new TH.Mesh(guardar(new TH.PlaneGeometry(W, H)), guardar(new TH.MeshLambertMaterial({ map: t })));
     piso.rotation.x = -Math.PI / 2; sc.add(piso);
-    const base = new TH.Mesh(guardar(new TH.PlaneGeometry(W * 4, H * 4)), lam(0xE4E9E6)); base.rotation.x = -Math.PI / 2; base.position.y = -.05; sc.add(base);
+    const base = new TH.Mesh(guardar(new TH.PlaneGeometry(W * 4, H * 4)), lam(NOCHE ? 0x15211B : 0xE4E9E6)); base.rotation.x = -Math.PI / 2; base.position.y = -.05; sc.add(base);
   }
 
   // ---------- Paredes bajas (maqueta: se ve todo por dentro) con el hueco de la puerta ----------
   {
-    const d = T.entrada.puerta, tw = .8, hw = 3, pared = lam(0xC9D3CD);
+    const d = T.entrada.puerta, tw = .8, hw = 3, pared = lam(NOCHE ? 0x3A4C42 : 0xC9D3CD);
     const hor = d.y1 === d.y2, lo = hor ? Math.min(d.x1, d.x2) : Math.min(d.y1, d.y2), hi = hor ? Math.max(d.x1, d.x2) : Math.max(d.y1, d.y2);
     const lado = hor ? (d.y1 <= 1 ? 'arriba' : 'abajo') : (d.x1 <= 1 ? 'izq' : 'der');
     for (const [k, x, y, w, h] of [['arriba', 0, 0, W, tw], ['abajo', 0, H - tw, W, tw], ['izq', 0, 0, tw, H], ['der', W - tw, 0, tw, H]]) {
@@ -233,19 +234,19 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   const capaRuta = new TH.Group(); sc.add(capaRuta);
   const rayas = (() => {   // textura de flechas que corren por la ruta (animada con offset)
     const c = document.createElement('canvas'); c.width = 64; c.height = 16; const x = c.getContext('2d');
-    x.fillStyle = '#0F6B45'; x.fillRect(0, 0, 64, 16); x.fillStyle = '#5FBF8A';
+    x.fillStyle = NOCHE ? '#B8E34A' : '#0F6B45'; x.fillRect(0, 0, 64, 16); x.fillStyle = NOCHE ? '#7FA82A' : '#5FBF8A';
     x.beginPath(); x.moveTo(18, 2); x.lineTo(34, 8); x.lineTo(18, 14); x.lineTo(24, 8); x.closePath(); x.fill();
     const t = guardar(new TH.CanvasTexture(c)); t.wrapS = t.wrapT = TH.RepeatWrapping; t.colorSpace = TH.SRGBColorSpace; return t;
   })();
   const matAhora = guardar(new TH.MeshBasicMaterial({ map: rayas }));
-  const matLuego = guardar(new TH.MeshBasicMaterial({ color: 0x0F6B45, transparent: true, opacity: .35 }));
+  const matLuego = guardar(new TH.MeshBasicMaterial({ color: NOCHE ? 0xB8E34A : 0x0F6B45, transparent: true, opacity: NOCHE ? .6 : .35 }));
   const matHecho = guardar(new TH.MeshBasicMaterial({ color: 0x9AA6A0, transparent: true, opacity: .55 }));
   const geoRuta = [];
   function tubo(pts, radio, mat, h = .9) {
     const c = new TH.CurvePath(); let largo = 0;
     for (let i = 0; i < pts.length - 1; i++) { const a = P(pts[i][0], pts[i][1], h), b = P(pts[i + 1][0], pts[i + 1][1], h); if (a.distanceTo(b) > .01) { c.add(new TH.LineCurve3(a, b)); largo += a.distanceTo(b); } }
     if (!c.curves.length) return null;
-    const geo = new TH.TubeGeometry(c, Math.max(8, c.curves.length * 8), radio, 10, false); geoRuta.push(geo);
+    const geo = new TH.TubeGeometry(c, Math.max(8, c.curves.length * 8), radio, 10, false); geo.userData.largo = largo; geoRuta.push(geo);
     const m = new TH.Mesh(geo, mat); capaRuta.add(m); return { m, largo };
   }
   // Marcador de la persona: disco azul con aro que late y su letrero
@@ -336,7 +337,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   // general: la tienda entera. recorrido: al llegar a una parada nueva la cámara sale detrás de la persona, a 2,8 m
   // de altura, y avanza por el camino hasta el producto (así se ve cómo es a donde va). seguir: queda detrás de la
   // persona mostrando a la vez dónde está y a dónde va. Tocar la vista la deja libre.
-  let sigue = true, giro = 0, inclina = 0, zoomU = 1, tour = null;
+  let sigue = true, giro = 0, inclina = 0, zoomU = 1, tour = null, cine = null, dib = null;
   // Punto y rumbo a una distancia d sobre un camino del plano (antes del inicio o después del final sigue derecho)
   function sobre(pts, d) {
     let i = 0;
@@ -397,8 +398,8 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   // ---------- Gestos: un dedo gira, dos dedos o la rueda acercan ----------
   const dedos = new Map(); let pellizco = 0;
   const sep = () => { const [p, q] = [...dedos.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); };
-  const tocado = () => { tour = null; if (sigue && Rr && paso >= 0) { sigue = false; opts.alMover && opts.alMover(); } };
-  el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); pellizco = dedos.size === 2 ? sep() : 0; });
+  const tocado = () => { if (cine) { const fin = cine.fin; cine = null; fin && fin(); } tour = null; if (sigue && Rr && paso >= 0) { sigue = false; opts.alMover && opts.alMover(); } };
+  el.addEventListener('pointerdown', e => { if (cine) tocado(); el.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); pellizco = dedos.size === 2 ? sep() : 0; });
   el.addEventListener('pointermove', e => {
     const p = dedos.get(e.pointerId); if (!p) return;
     if (dedos.size === 1) { giro -= (e.clientX - p[0]) * .006; inclina = Math.max(-.5, Math.min(.45, inclina - (e.clientY - p[1]) * .004)); }
@@ -417,6 +418,22 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     raf = 0; if (!vivo) return;
     const real = Math.min(.25, (ahora - ult) / 1000), dt = Math.min(.05, real); ult = ahora;
     let k = 1 - Math.exp(-real * 3.2);   // suavizado de la cámara (sin rebote)
+    // Entrada de cine: desde la calle cruza la puerta y sube hasta la vista general (se salta con un toque)
+    let fovCine = 0;
+    if (cine) {
+      const u = Math.max(0, Math.min(1, (ahora - cine.t0) / cine.dur));
+      const a = suave(Math.min(1, u / .5)), b = u < .42 ? 0 : suave((u - .42) / .58);
+      const pos = cine.afuera.clone().lerp(cine.adentro, a).lerp(quierePos, b), mira = cine.mira.clone().lerp(quiereMira, b);
+      camPos.copy(pos); camMira.copy(mira); k = 0; primera = false; fovCine = 58 - 18 * b;
+      if (u >= 1) { const fin = cine.fin; cine = null; fin && fin(); }
+    }
+    // La ruta se dibuja de la entrada a las cajas, tramo por tramo
+    if (dib) {
+      const u = Math.min(1, (ahora - dib.t0) / dib.dur); let falta = u * dib.total;
+      for (const g of dib.geos) { const n = g.index.count, v = Math.max(0, Math.min(n, Math.round(falta / g.userData.largo * n / 6) * 6)); g.setDrawRange(0, v); falta -= g.userData.largo; }
+      numeros.visible = u > .98;
+      if (u >= 1) { dib.geos.forEach(g => g.setDrawRange(0, Infinity)); dib = null; numeros.visible = true; }
+    }
     if (tour && sigue && ahora >= tour.t0) {
       const u = (ahora - tour.t0) / 1000 / tour.dur;
       if (u > 1.35) { tour = null; objetivo(); }
@@ -433,7 +450,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       }
     }
     // Lente: abierto (62°) en el recorrido, como la cámara de un teléfono; cerrado (40°) en las vistas desde arriba
-    const fovQ = tour && sigue ? 62 : 40;
+    const fovQ = fovCine || (tour && sigue ? 62 : 40);
     if (Math.abs(cam.fov - fovQ) > .05) { cam.fov += (fovQ - cam.fov) * k; cam.updateProjectionMatrix(); fijos.forEach(escalaFija); }
     if (primera) { camPos.copy(quierePos).add(new TH.Vector3(0, grande * .5, grande * .3)); camMira.copy(quiereMira); primera = false; }
     camPos.lerp(quierePos, k); camMira.lerp(quiereMira, k);
@@ -486,6 +503,16 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     estado: () => ({ tour: !!tour, sigue, paso, cam: cam.position.toArray().map(n => +n.toFixed(1)), mira: camMira.toArray().map(n => +n.toFixed(1)), fin: tour ? P(tour.fin[0], tour.fin[1]).toArray().map(n => +n.toFixed(1)) : null }),
     seguir(v) { sigue = v; if (v) { giro = 0; inclina = 0; zoomU = 1; empezarTour(); } else tour = null; objetivo(); },
     vista() { sigue = false; tour = null; giro = 0; inclina = 0; zoomU = 1; general(); },
+    // Cámara de cine: de la calle, por la puerta, hasta la vista general. alTerminar corre al final o al saltarla.
+    entrada(ms = 5000, alTerminar) {
+      sigue = false; tour = null; giro = 0; inclina = 0; zoomU = 1; general();
+      const d = T.entrada.puerta, hor = d.y1 === d.y2, mx = (d.x1 + d.x2) / 2, my = (d.y1 + d.y2) / 2;
+      const nx = hor ? 0 : (d.x1 <= 1 ? 1 : -1), ny = hor ? (d.y1 <= 1 ? 1 : -1) : 0;   // hacia adentro de la tienda
+      cine = { t0: performance.now(), dur: ms, fin: alTerminar, afuera: P(mx - nx * 34, my - ny * 34, 2.4), adentro: P(mx + nx * 20, my + ny * 20, 3.4), mira: P(mx + nx * 80, my + ny * 80, 2) };
+      pedir();
+    },
+    dibujar(ms = 2200) { const geos = geoRuta.slice(); if (!geos.length) return; dib = { t0: performance.now(), dur: ms, geos, total: geos.reduce((a, g) => a + g.userData.largo, 0) }; numeros.visible = false; pedir(); },
+    saltar() { tocado(); },
     girar(v) { giro = v; objetivo(); },
     activo(v) { activo = v; if (v) { ult = performance.now(); pedir(); } else { cancelAnimationFrame(raf); raf = 0; } },
     destruir() {
