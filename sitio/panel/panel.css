@@ -49,7 +49,7 @@
 
 .plano{display:block;width:100%;height:auto;max-height:560px;touch-action:pan-y}
 .plano .piso{fill:#FAFBFA;stroke:#D3D9D5;stroke-width:.8}
-.plano .gon{fill:#E4E8E5}
+.plano .gon{fill:#E4E1D6}
 .plano .z{stroke:#fff;stroke-width:.8;transition:stroke .15s}
 .plano .z.on{stroke:var(--ink);stroke-width:1.4}
 .plano .zt{font-size:5px;font-weight:700;fill:var(--ink);pointer-events:none}
@@ -68,3 +68,6 @@ th,td{padding:8px 12px;border-top:1px solid var(--line);text-align:right;white-s
 th[scope=row],thead th:first-child{text-align:left;font-weight:500}
 thead th{font-weight:600;color:var(--mut);font-size:13px}
 
+
+/* Marca: tramo en lima */
+.addr:not(.w) small{color:var(--lime,#B8E34A);opacity:1;border-left-color:rgba(255,255,255,.35)}

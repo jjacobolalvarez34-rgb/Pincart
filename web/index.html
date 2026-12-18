@@ -9,28 +9,30 @@
 <title>Pincart</title>
 <meta name="claude:search" content="Prototipo web móvil de modo tienda para un supermercado, al estilo de las apps de Target y Walmart. La persona busca productos con su pasillo y tramo, arma su lista con cantidades y total, ve todo en el mapa de la tienda y sigue la ruta más corta parada por parada. Diseño blanco con verde, listas limpias y mapa por departamentos.">
 <meta name="theme-color" content="#ffffff">
-<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="brand/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="brand/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="brand/marca.css">
 <style>
 /* Fuente local (OFL, ver fonts/OFL.txt): la app funciona sin internet. Fuente variable, pesos 400 a 700. */
-@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-latin.woff2) format("woff2")}
 /* Pincart — modo tienda
-   Color: blanco · verde #0E6B43 (marca, acción) · tinta #17201B · gris texto #5E6862 · divisor #E4E8E5 · fondo de grupo #F5F7F6
+   Color: blanco · verde #0F6B45 (marca, acción) · tinta #15211B · gris texto #5E6A62 · divisor #E4E1D6 · fondo de grupo #F6F4EC
    Mapa por departamento: frutas #DFF0D6 · carnes #F7E0DC · lácteos #DCEAF6 · panadería #F6EAD3
-   Tipo: Instrument Sans 400–700. Radios: 10 controles, 16 paneles. */
-:root{color-scheme:light;--bg:#fff;--ink:#17201B;--mut:#5E6862;--line:#E4E8E5;--band:#F5F7F6;--g:#0E6B43;--g2:#0B5A38;--gl:#E7F3EC;--lime:#9BE22D;--red:#B42318;
+   Tipo: Figtree 400–700 en textos; Bricolage Grotesque 600/800 en títulos de 20 px o más (docs/MARCA.md). Radios: 10 controles, 16 paneles. */
+:root{color-scheme:light;--bg:#fff;--ink:#15211B;--mut:#5E6A62;--line:#E4E1D6;--band:#F6F4EC;--g:#0F6B45;--g2:#0A4D31;--gl:#E7F3EC;--lime:#B8E34A;--red:#B83A1B;
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
---f:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+--f:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--ft:"Bricolage Grotesque","Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em;line-height:1.15}
+h1,h2{font-family:var(--ft);font-weight:800;letter-spacing:-.02em}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:10px;background:var(--g);color:#fff;font-weight:600;font-size:16px;transition:background .12s,transform .08s}
 .btn:active{background:var(--g2);transform:scale(.98)}
 .btn:disabled,.btn[aria-disabled=true]{background:#C9D2CC;color:#fff}
-.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #CBD2CE}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #CFCBBE}
 .btn.sec:active{background:var(--band)}
 .btn.w{width:100%}
 .btn.chico{min-height:44px;padding:0 14px;font-size:15px;border-radius:10px}
@@ -42,6 +44,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .addr{flex:none;display:inline-grid;grid-auto-flow:column;align-items:baseline;gap:1px;min-width:40px;justify-content:center;padding:4px 7px;border-radius:7px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;line-height:1.1}
 .addr small{font-size:12px;font-weight:600;margin-left:4px;padding-left:4px;border-left:1px solid currentColor;opacity:.8}
 .addr.w{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);font-size:12px}
+/* Marca: la dirección lleva el pasillo en tinta y el tramo en lima (docs/MARCA.md) */
+.addr:not(.w) small{color:var(--lime);opacity:1;border-left-color:rgba(255,255,255,.35)}
 .th{flex:none;width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:var(--tb,#EEF1EF);color:var(--tc,#3A433E);overflow:hidden}
 .th svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .th img{width:100%;height:100%;object-fit:cover}
@@ -54,12 +58,27 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 </head>
 <body>
 <p id="boot" class="sr" role="status">Cargando la tienda…</p>
+<!-- Inicio: el pin cae, la manija se dibuja y aparecen las ruedas. Se va apenas la app está lista (nunca espera la red) -->
+<style>
+#inicio{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#fff;transition:opacity .28s ease,visibility .28s}
+#inicio.fuera{opacity:0;visibility:hidden}
+#inicio svg{width:84px;height:84px;overflow:visible}
+#inicio .pin{transform-origin:32px 60px;animation:pinCae .5s cubic-bezier(.2,.9,.3,1.15) both}
+#inicio .manija{stroke-dasharray:24;stroke-dashoffset:24;animation:dibuja .3s .38s ease-out forwards}
+#inicio .rueda{transform-box:fill-box;transform-origin:center;animation:rueda .25s cubic-bezier(.2,.9,.3,1.3) both}
+#inicio .rueda.b{animation-delay:.52s}#inicio .rueda.a{animation-delay:.46s}
+@keyframes pinCae{from{transform:translateY(-36px) scale(.7);opacity:0}}
+@keyframes dibuja{to{stroke-dashoffset:0}}
+@keyframes rueda{from{transform:scale(0)}}
+</style>
+<div id="inicio" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="manija" d="M4 9h7l6 10" fill="none" stroke="#0F6B45" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><g class="pin"><path d="M32 60C32 60 11 39.5 11 24.5a21 21 0 0 1 42 0C53 39.5 32 60 32 60ZM18.5 16.5h27.5l-4.2 14.5H23.2z" fill="#0F6B45" fill-rule="evenodd"/><circle class="rueda a" cx="26" cy="37" r="3.2" fill="#fff"/><circle class="rueda b" cx="39" cy="37" r="3.2" fill="#fff"/></g></svg></div>
 
 <!-- Entrada -->
 <style>
 #welcome.on{display:flex;flex-direction:column;min-height:100dvh;padding:calc(var(--s4) + var(--safe-t)) var(--s5) calc(var(--s5) + var(--safe-b))}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
 .logo{width:30px;height:30px;flex:none}
+.logoH{display:block;height:30px;width:auto}
 .store{display:inline-flex;align-items:center;gap:6px;margin-top:var(--s6);padding:6px 10px;border-radius:999px;background:var(--gl);color:var(--g);font-size:13px;font-weight:600;align-self:flex-start}
 .store i{width:7px;height:7px;border-radius:50%;background:var(--g)}
 .store.off{background:var(--band);color:var(--mut)}.store.off i{background:#9AA6A0}
@@ -181,7 +200,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 #privacidad .top{display:flex;margin:0 -8px var(--s5)}
 #privacidad .top button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;font-weight:600}
 #privacidad h1{font-size:28px;margin:0 0 var(--s2)}
-#privacidad h2{font-size:17px;margin:var(--s6) 0 var(--s2)}
+#privacidad h2{font-family:var(--f);font-weight:600;font-size:17px;margin:var(--s6) 0 var(--s2)}
 #privacidad .sub{margin:0 0 var(--s5);color:var(--mut)}
 #privacidad>*{animation:sube .4s cubic-bezier(.2,.8,.2,1) backwards}
 #privacidad>:nth-child(n+3){animation-delay:.05s}#privacidad>:nth-child(n+5){animation-delay:.1s}
@@ -273,7 +292,7 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 .search{position:relative;display:block}
 .search .ic{position:absolute;left:12px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--mut)}
 .search input{width:100%;height:46px;border:0;border-radius:10px;background:var(--band);padding:0 var(--s4) 0 42px;font:400 16px var(--f);color:var(--ink);outline:none;-webkit-appearance:none}
-.search input::-webkit-search-cancel-button{-webkit-appearance:none;width:44px;height:44px;margin-right:-12px;cursor:pointer;background:center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6862' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;width:44px;height:44px;margin-right:-12px;cursor:pointer;background:center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6A62' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
 .search input:focus{box-shadow:inset 0 0 0 1.5px var(--g);background:#fff}
 .sugg{display:flex;gap:var(--s2);overflow-x:auto;padding:0 var(--s4) var(--s3);scrollbar-width:none}
 .sugg::-webkit-scrollbar{display:none}
@@ -356,11 +375,11 @@ output.sube1{animation:sube1 .2s ease-out}output.baja1{animation:baja1 .2s ease-
 .stop.now circle{fill:var(--g);stroke:#fff;stroke-width:2.5}.stop.now text{fill:#fff}
 .pulse{fill:none;stroke:var(--g);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.4);opacity:0}}
-.you{fill:#2B6FD6;stroke:#fff;stroke-width:3}
+.you{fill:#2F6FE0;stroke:#fff;stroke-width:3}
 .r-flow{fill:none;stroke:#fff;stroke-width:.5;stroke-linecap:round;stroke-dasharray:.01 2.6;animation:flow 1.1s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-2.61}}
 .globo .gb{transform-box:fill-box;transform-origin:50% 100%;animation:globo .45s cubic-bezier(.3,1.4,.5,1) both}
-.globo rect,.globo path{fill:var(--g)}.globo.yo rect,.globo.yo path{fill:#2B6FD6}
+.globo rect,.globo path{fill:var(--g)}.globo.yo rect,.globo.yo path{fill:#2F6FE0}
 .globo text{font:600 13px var(--f);fill:#fff;text-anchor:middle;dominant-baseline:central}
 .globo.va .gb{animation:globo .45s .15s cubic-bezier(.3,1.4,.5,1) both,flota 2.4s .6s ease-in-out infinite}
 @keyframes globo{from{transform:translateY(8px) scale(.6);opacity:0}}

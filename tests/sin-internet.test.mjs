@@ -29,8 +29,10 @@ test('la app trae manifiesto, íconos y trabajador de servicio', () => {
   for (const i of m.icons) assert.ok(existsSync(web(i.src)), `el manifiesto pide ${i.src} y no existe`);
 });
 
-test('la fuente y three.js están dentro del proyecto, con su licencia', () => {
-  for (const f of ['fonts/instrument-sans-latin.woff2', 'fonts/OFL.txt', 'vendor/three-pincart.min.js', 'vendor/three-LICENSE.txt'])
+test('las fuentes de la marca y three.js están dentro del proyecto, con su licencia', () => {
+  const css = leer('brand/marca.css');
+  for (const u of css.matchAll(/url\("([^"]+)"\)/g)) assert.ok(existsSync(web('brand/' + u[1])), 'marca.css pide brand/' + u[1] + ' y no existe');
+  for (const f of ['brand/fonts/OFL-figtree.txt', 'brand/fonts/OFL-bricolage-grotesque.txt', 'vendor/three-pincart.min.js', 'vendor/three-LICENSE.txt'])
     assert.ok(existsSync(web(f)), `falta web/${f}`);
 });
 

@@ -41,9 +41,9 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   const bloque = (x, y, w, d, h, c, y0 = 0) => { const m = new TH.Mesh(caja, typeof c === 'object' ? c : lam(c)); m.scale.set(w, h, d); m.position.copy(P(x + w / 2, y + d / 2, y0 + h / 2)); sc.add(m); return m; };
 
   // Texto en lienzo -> textura (letreros, números, "Usted está aquí")
-  function lienzo(texto, { fondo = '#17201B', color = '#fff', px = 64, peso = 700, borde = 0, bordeColor = '#fff', radio = .3 } = {}) {
+  function lienzo(texto, { fondo = '#15211B', color = '#fff', px = 64, peso = 700, borde = 0, bordeColor = '#fff', radio = .3 } = {}) {
     const c = document.createElement('canvas'), x = c.getContext('2d');
-    const fuente = `${peso} ${px}px "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const fuente = `${peso} ${px}px "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif`;
     x.font = fuente;
     const pad = Math.round(px * .45), w = Math.ceil(x.measureText(texto).width) + pad * 2, h = Math.round(px * 1.45);
     c.width = w; c.height = h;
@@ -90,7 +90,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     // Tapete verde de la entrada y su letrero
     const m = hor ? [lo, d.y1 > H / 2 ? H - 5 : 0, hi - lo, 5] : [d.x1 > W / 2 ? W - 5 : 0, lo, 5, hi - lo];
     bloque(m[0], m[1], m[2], m[3], .08, 0xCFE3D6);
-    const s = letrero('Entrada', 0, { fondo: '#0E6B43' }, true, 20); s.position.copy(P(m[0] + m[2] / 2, m[1] + m[3] / 2, 6)); sc.add(s);
+    const s = letrero('Entrada', 0, { fondo: '#0F6B45' }, true, 20); s.position.copy(P(m[0] + m[2] / 2, m[1] + m[3] / 2, 6)); sc.add(s);
   }
 
   // ---------- Góndolas armadas como las de verdad ----------
@@ -172,9 +172,9 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     const L = Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]), ux = (a.b[0] - a.a[0]) / L, uy = (a.b[1] - a.a[1]) / L;
     for (const k of [-1, 1]) {
       const [px, py] = k < 0 ? a.a : a.b;
-      const n = letrero(String(a.numero), 0, { fondo: '#17201B', px: 72 }, true, 22);
+      const n = letrero(String(a.numero), 0, { fondo: '#15211B', px: 72 }, true, 22);
       n.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 3.6)); sc.add(n);
-      const c = letrero(a.categoria, 0, { fondo: '#ffffff', color: '#17201B', px: 52, peso: 600, borde: 4, bordeColor: '#17201B' }, true, 15);
+      const c = letrero(a.categoria, 0, { fondo: '#ffffff', color: '#15211B', px: 52, peso: 600, borde: 4, bordeColor: '#15211B' }, true, 15);
       c.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 1.7)); sc.add(c); categorias.push(c);
     }
   }
@@ -223,22 +223,22 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       bloque(x, y, hz ? w : z.w, hz ? z.h : w, 1.8, 0xD3DAD5);
       bloque(x + (hz ? w * .15 : z.w * .15), y + (hz ? z.h * .3 : w * .15), hz ? w * .7 : z.w * .7, hz ? z.h * .4 : w * .7, .1, 0x3A433E, 1.8);
       const poste = bloque(x + (hz ? w / 2 - .15 : .3), y + (hz ? .3 : w / 2 - .15), .3, .3, 5.2, 0x8E9993);
-      const luz = letrero(String(i + 1), 1.6, { fondo: '#9BE22D', color: '#17201B', px: 56 }); luz.position.copy(P(x + (hz ? w / 2 : .5), y + (hz ? .5 : w / 2), 5.9)); sc.add(luz);
+      const luz = letrero(String(i + 1), 1.6, { fondo: '#B8E34A', color: '#15211B', px: 56 }); luz.position.copy(P(x + (hz ? w / 2 : .5), y + (hz ? .5 : w / 2), 5.9)); sc.add(luz);
       void poste;
     }
-    const s = letrero('Cajas', 0, { fondo: '#17201B' }, true, 20); s.position.copy(P(z.x + z.w / 2, z.y + z.h / 2, 9)); sc.add(s);
+    const s = letrero('Cajas', 0, { fondo: '#15211B' }, true, 20); s.position.copy(P(z.x + z.w / 2, z.y + z.h / 2, 9)); sc.add(s);
   }
 
   // ---------- Ruta, "Usted está aquí" y "Vaya aquí" ----------
   const capaRuta = new TH.Group(); sc.add(capaRuta);
   const rayas = (() => {   // textura de flechas que corren por la ruta (animada con offset)
     const c = document.createElement('canvas'); c.width = 64; c.height = 16; const x = c.getContext('2d');
-    x.fillStyle = '#0E6B43'; x.fillRect(0, 0, 64, 16); x.fillStyle = '#5FBF8A';
+    x.fillStyle = '#0F6B45'; x.fillRect(0, 0, 64, 16); x.fillStyle = '#5FBF8A';
     x.beginPath(); x.moveTo(18, 2); x.lineTo(34, 8); x.lineTo(18, 14); x.lineTo(24, 8); x.closePath(); x.fill();
     const t = guardar(new TH.CanvasTexture(c)); t.wrapS = t.wrapT = TH.RepeatWrapping; t.colorSpace = TH.SRGBColorSpace; return t;
   })();
   const matAhora = guardar(new TH.MeshBasicMaterial({ map: rayas }));
-  const matLuego = guardar(new TH.MeshBasicMaterial({ color: 0x0E6B43, transparent: true, opacity: .35 }));
+  const matLuego = guardar(new TH.MeshBasicMaterial({ color: 0x0F6B45, transparent: true, opacity: .35 }));
   const matHecho = guardar(new TH.MeshBasicMaterial({ color: 0x9AA6A0, transparent: true, opacity: .55 }));
   const geoRuta = [];
   function tubo(pts, radio, mat, h = .9) {
@@ -251,23 +251,23 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
   // Marcador de la persona: disco azul con aro que late y su letrero
   const yo = new TH.Group();
   {
-    const azul = guardar(new TH.MeshLambertMaterial({ color: 0x2B6FD6 }));
-    const disco = new TH.Mesh(guardar(new TH.CylinderGeometry(1.5, 1.5, .16, 40)), guardar(new TH.MeshBasicMaterial({ color: 0x2B6FD6, transparent: true, opacity: .25, depthWrite: false })));
+    const azul = guardar(new TH.MeshLambertMaterial({ color: 0x2F6FE0 }));
+    const disco = new TH.Mesh(guardar(new TH.CylinderGeometry(1.5, 1.5, .16, 40)), guardar(new TH.MeshBasicMaterial({ color: 0x2F6FE0, transparent: true, opacity: .25, depthWrite: false })));
     disco.position.y = .1; yo.add(disco);
     const cuerpo = new TH.Mesh(guardar(new TH.CapsuleGeometry(.55, 1.4, 6, 18)), azul); cuerpo.position.y = 1.25; yo.add(cuerpo);
     const cabeza = new TH.Mesh(guardar(new TH.SphereGeometry(.45, 20, 14)), lam(0xF3D9C4)); cabeza.position.y = 2.85; yo.add(cabeza);
     const frente = new TH.Mesh(caja, lam(0xffffff)); frente.scale.set(.5, .14, .14); frente.position.set(0, 1.9, -.52); yo.add(frente);   // marca hacia dónde mira
-    yo.add(Object.assign(new TH.Mesh(guardar(new TH.RingGeometry(1.9, 2.5, 48)), guardar(new TH.MeshBasicMaterial({ color: 0x2B6FD6, transparent: true, opacity: .5, depthWrite: false }))), { name: 'aro' }));
+    yo.add(Object.assign(new TH.Mesh(guardar(new TH.RingGeometry(1.9, 2.5, 48)), guardar(new TH.MeshBasicMaterial({ color: 0x2F6FE0, transparent: true, opacity: .5, depthWrite: false }))), { name: 'aro' }));
     yo.getObjectByName('aro').rotation.x = -Math.PI / 2; yo.getObjectByName('aro').position.y = .1;
-    const s = letrero('Usted está aquí', 0, { fondo: '#2B6FD6', px: 60 }, false, 26); s.position.y = 6.6; s.name = 'txt'; yo.add(s);
+    const s = letrero('Usted está aquí', 0, { fondo: '#2F6FE0', px: 60 }, false, 26); s.position.y = 6.6; s.name = 'txt'; yo.add(s);
     yo.visible = false; sc.add(yo);
   }
   // Destino: haces de luz en cada producto pendiente + letrero "Vaya aquí"
   const destino = new TH.Group(); sc.add(destino);
   const geoHaz = guardar(new TH.CylinderGeometry(.55, .55, 1, 20, 1, true));
-  const matHaz = guardar(new TH.MeshBasicMaterial({ color: 0x9BE22D, transparent: true, opacity: .55, depthWrite: false, side: TH.DoubleSide }));
+  const matHaz = guardar(new TH.MeshBasicMaterial({ color: 0xB8E34A, transparent: true, opacity: .55, depthWrite: false, side: TH.DoubleSide }));
   const geoAro = guardar(new TH.RingGeometry(1.2, 1.9, 40));
-  const matAro = guardar(new TH.MeshBasicMaterial({ color: 0x0E6B43, transparent: true, opacity: .8, depthWrite: false }));
+  const matAro = guardar(new TH.MeshBasicMaterial({ color: 0x0F6B45, transparent: true, opacity: .8, depthWrite: false }));
   const numeros = new TH.Group(); sc.add(numeros);
   let letreroDestino = null, tramoAhora = null, Rr = null, paso = -1;
 
@@ -290,7 +290,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       // número de la parada flotando sobre ella
       if (i === s) return;   // la parada actual la marca "Vaya aquí"
       const [x, y] = centroPaso(st), hecho = st.items.every(p => p.st !== 'pend');
-      const t = letrero(String(i + 1), 0, { fondo: i === s ? '#0E6B43' : hecho ? '#9AA6A0' : '#ffffff', color: i === s || hecho ? '#fff' : '#0E6B43', borde: i === s || hecho ? 0 : 8, bordeColor: '#0E6B43', radio: .5, px: 64 }, i === s ? false : true, i === s ? 30 : 22);
+      const t = letrero(String(i + 1), 0, { fondo: i === s ? '#0F6B45' : hecho ? '#9AA6A0' : '#ffffff', color: i === s || hecho ? '#fff' : '#0F6B45', borde: i === s || hecho ? 0 : 8, bordeColor: '#0F6B45', radio: .5, px: 64 }, i === s ? false : true, i === s ? 30 : 22);
       t.position.copy(P(x, y, ALTO_G + (i === s ? 7.5 : 6))); t.userData = { base: t.position.y, fase: i }; numeros.add(t);
     });
     const fin = s === n ? tubo(R.final.path, .95, matAhora, 1) : tubo(R.final.path, .7, empezo ? matLuego : matAhora, .9);
@@ -319,12 +319,12 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
         const aro = new TH.Mesh(geoAro, matAro); aro.rotation.x = -Math.PI / 2; aro.position.copy(P(p.x, p.y, .12)); destino.add(aro);
       }
       const [x, y] = centroPaso(st), quien = st.key[0] === 's' ? (T.secciones.find(z => z.id === st.key.slice(1)) || {}).nombre : 'Pasillo ' + st.key.slice(1);
-      letreroDestino = letrero('Vaya aquí · ' + quien, 0, { fondo: '#0E6B43', px: 60 }, false, 28);
+      letreroDestino = letrero('Vaya aquí · ' + quien, 0, { fondo: '#0F6B45', px: 60 }, false, 28);
       // bajo: al llegar, el recorrido lo deja a la vista
       letreroDestino.position.copy(P(x, y, ALTO_G + 4.5)); sc.add(letreroDestino);
     } else if (s === n) {
       const z = T.cajas.zona;
-      letreroDestino = letrero('Vaya a las cajas', 0, { fondo: '#0E6B43', px: 60 }, false, 28);
+      letreroDestino = letrero('Vaya a las cajas', 0, { fondo: '#0F6B45', px: 60 }, false, 28);
       letreroDestino.position.copy(P(z.x + z.w / 2, z.y + z.h / 2, 9)); sc.add(letreroDestino);
     }
     if (letreroDestino) letreroDestino.userData.y0 = letreroDestino.position.y;

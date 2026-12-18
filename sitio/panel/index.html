@@ -8,14 +8,16 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../app/icono.svg" type="image/svg+xml">
-<link rel="preload" href="../app/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../app/brand/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../app/brand/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/brand/marca.css">
 <style>
-@font-face{font-family:"Instrument Sans";src:url(../app/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{--ink:#17201B;--mut:#5E6862;--line:#E4E8E5;--band:#F5F7F6;--g:#0E6B43;--g2:#0B5A38;--gl:#E7F3EC;--terra:#A4501E;--terral:#FBE8DA;
---f:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root{--ink:#15211B;--mut:#5E6A62;--line:#E4E1D6;--band:#F6F4EC;--g:#0F6B45;--g2:#0A4D31;--gl:#E7F3EC;--terra:#A4501E;--terral:#FBE8DA;
+--f:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--ft:"Bricolage Grotesque","Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 var(--f);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.12}
+h1,h2{font-family:var(--ft);font-weight:800}
 a{color:inherit}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:6px}
@@ -26,7 +28,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;strok
 .top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:12px;min-height:58px;padding-top:var(--safe-t)}
 .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;letter-spacing:-.01em}
-.marca svg{width:30px;height:30px}
+.marca img{display:block;height:30px;width:auto}
 .marca span{font-weight:500;color:var(--mut);padding-left:10px;border-left:1px solid var(--line)}
 .top .der{margin-left:auto;display:flex;align-items:center;gap:8px}
 .exp{position:relative}
@@ -115,7 +117,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;strok
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="marca" href="../" aria-label="Pincart, inicio"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0E6B43"/><path d="M17 36V13h8.5a7.5 7.5 0 0 1 0 15H17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="35" r="3.6" fill="#9BE22D"/></svg>Pincart<span>Panel de tienda</span></a>
+  <a class="marca" href="../" aria-label="Pincart, inicio"><img src="../app/brand/svg/pincart-horizontal.svg" alt="" width="104" height="31"><span>Panel de tienda</span></a>
   <div class="der"><div class="exp">
     <button class="bexp" id="bExp" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Exportar</span></button>
     <div class="menu" id="menu" hidden>

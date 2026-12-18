@@ -17,7 +17,7 @@ const I = {
   follow: svgI('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
   hide: svgI('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15h18M9 9.5l3 3 3-3"/>'),
   show: svgI('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15h18M9 12.5l3-3 3 3"/>'),
-  logo: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0E6B43"/><path d="M17 36V13h8.5a7.5 7.5 0 0 1 0 15H17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="35" r="3.6" fill="#9BE22D"/></svg>'
+  logo: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0F6B45"/><path d="M17 36V13h8.5a7.5 7.5 0 0 1 0 15H17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="35" r="3.6" fill="#B8E34A"/></svg>'
 };
 
 const ICONS = PincartIconos;   // web/iconos.js
@@ -455,6 +455,12 @@ function leerLetrero(){
   });
 }
 
+/* ---------- Inicio ---------- */
+// La animación del logo dura lo que tarda en estar lista la app, con un mínimo para que se alcance a ver (0,75 s)
+const inicioT0 = performance.now();
+function quitarInicio(){ const el = $('#inicio'); if (!el) return; setTimeout(() => { el.classList.add('fuera'); setTimeout(() => el.remove(), 400); }, Math.max(0, 750 - (performance.now() - inicioT0))); }
+setTimeout(quitarInicio, 4000);   // por si algo falla al arrancar: nunca se queda tapando la app
+
 /* ---------- Vistas ---------- */
 function show(v){ for (const x of document.querySelectorAll('.view')) x.classList.toggle('on', x.id === v); }
 function openRoute(){
@@ -637,7 +643,7 @@ function init(data){
   ubicarAlAbrir();
   $('#boot').textContent = '';
   const sv = store.get(); list = (sv.list || []).filter(id => P[id]); qty = sv.qty || {}; done = new Set((sv.done || []).filter(id => list.includes(id)));
-  for (const b of ['#brandW', '#brandA']) $(b).innerHTML = `${I.logo}Pincart`;
+  for (const b of ['#brandW', '#brandA']) $(b).innerHTML = '<img class="logoH" src="brand/svg/pincart-horizontal.svg" alt="Pincart" width="101" height="30">';
   $('#wStore').textContent = T.nombre; $('#tStore').textContent = T.nombre.replace(/^(Supermercado|Hipermercado)\s+/, ''); $('#tStoreB').setAttribute('aria-label', T.nombre + '. Cambiar de tienda'); $('#q').placeholder = 'Buscar en ' + T.nombre;
   $('#wKind').textContent = `${T.formato} · ${T.ciudad} · ${T.pasillos.length} pasillos`;
   $('#stores').innerHTML = TIENDAS.map(t => `<a href="?tienda=${encodeURIComponent(t.id)}" class="${t.id === T.id ? 'on' : ''}" ${t.id === T.id ? 'aria-current="true"' : ''}><b>${esc(t.nombre)}</b><span>${esc(t.formato)} · ${t.pasillos} pasillos · ${t.area_m2.toLocaleString('es-CO')} m²</span></a>`).join('');
@@ -648,7 +654,7 @@ function init(data){
   AM = MapView($('#mapA')); RM = MapView($('#map'), 64);
   $('#sugg').innerHTML = ['Arroz', 'Leche', 'Huevos', 'Café', 'Pan', 'Frutas', 'Aseo'].map(x => `<button data-q="${x}">${x}</button>`).join('');
   $('#saved').innerHTML = D.listas.map(l => `<button data-list="${l.id}"><span class="t"><b>${esc(l.nombre)}</b><span>${l.productos.length} productos, ${money(l.productos.reduce((a, id) => a + P[id].precio, 0))}</span></span><em>Agregar</em></button>`).join('');
-  heroMap(); show('welcome'); sync();
+  heroMap(); show('welcome'); sync(); quitarInicio();
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('anim')));
 
   $('#go').addEventListener('click', () => { show('app'); tab(list.length ? 'list' : 'search'); });
@@ -720,5 +726,5 @@ DATOS.indice('tiendas/index.json').then(ix => {
   TIENDAS = ix.tiendas; const t = elegirTienda(TIENDAS);
   try { localStorage.setItem('pincart-tienda', t.id); } catch(e){}
   return DATOS.tienda(t.archivo, t.id);
-}).then(d => { init(d); avisoRed(DATOS.estado()); }).catch(() => { const b = $('#boot'); b.classList.remove('sr'); b.style.cssText = 'padding:24px;color:#B42318'; b.textContent = navigator.onLine === false ? 'Sin conexión. Conéctese una vez para guardar la tienda en su teléfono.' : 'No se pudo cargar la tienda. Recargue la página.'; });
+}).then(d => { init(d); avisoRed(DATOS.estado()); }).catch(() => { const b = $('#boot'); b.classList.remove('sr'); b.style.cssText = 'padding:24px;color:#B83A1B'; b.textContent = navigator.onLine === false ? 'Sin conexión. Conéctese una vez para guardar la tienda en su teléfono.' : 'No se pudo cargar la tienda. Recargue la página.'; });
 }

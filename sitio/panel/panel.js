@@ -1,7 +1,7 @@
 /* Pincart · panel de la tienda. Lo usan sitio/panel/index.html (panel completo) y la landing (muestra).
    Sin dependencias. Datos: panel/datos/<tienda>.json (scripts/generar-panel.mjs, sale de las vistas de
    db/migraciones/0002_eventos.sql) y app/tiendas/<tienda>.json (plano, pasillos y productos).
-   Colores: verde (#0E6B43) para cantidad de uso y terracota (#A4501E) para problemas (no encontrado, sin
+   Colores: verde (#0F6B45) para cantidad de uso y terracota (#A4501E) para problemas (no encontrado, sin
    resultado). Cada escala es de un solo tono, de claro a oscuro (docs/DISENO.md, "Panel"). */
 (function (g) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,7 +13,7 @@ const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 const fecha = s => new Date(s + 'T12:00:00');
 const corta = s => { const d = fecha(s); return d.getDate() + '/' + (d.getMonth() + 1); };
 const larga = s => { const d = fecha(s); return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; };
-const VERDE = ['#DCEFE3', '#A9D8BA', '#6DB98B', '#2F8F5B', '#0E6B43'];
+const VERDE = ['#DCEFE3', '#A9D8BA', '#6DB98B', '#2F8F5B', '#0F6B45'];
 const TERRA = ['#FBE8DA', '#F2C3A2', '#E09466', '#C46A35', '#A4501E'];
 const MINIMO = 5;   // una búsqueda hecha menos de 5 veces en el periodo no aparece (docs/DATOS.md)
 const ORIGEN = { qr_carrito: 'Código QR del carrito', enlace: 'Enlace (redes o WhatsApp)', directo: 'Abrió la app por su cuenta', qr_letrero: 'Código QR de un letrero' };
