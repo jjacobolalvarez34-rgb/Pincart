@@ -13,8 +13,8 @@ const browser = await chromium.launch();
 const reporte = {}; let fallas = 0;
 const falla = (m) => { fallas++; console.log('FALLA', m); };
 
-for (const eq of [{ n: 'celular', vp: { width: 390, height: 844 }, m: true }, { n: 'escritorio', vp: { width: 1440, height: 900 }, m: false }]) {
-  const ctx = await browser.newContext({ viewport: eq.vp, deviceScaleFactor: 2, isMobile: eq.m, hasTouch: eq.m });
+for (const eq of [{ n: 'celular', vp: { width: 390, height: 844 }, m: true }, { n: 'escritorio', vp: { width: 1440, height: 900 }, m: false, dsf: 1 }]) {
+  const ctx = await browser.newContext({ viewport: eq.vp, deviceScaleFactor: eq.dsf || 2, isMobile: eq.m, hasTouch: eq.m });
   const page = await ctx.newPage(), r = reporte['landing-' + eq.n] = { errores: [], externas: [] };
   page.on('pageerror', e => r.errores.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') r.errores.push(m.text()); });
@@ -22,28 +22,34 @@ for (const eq of [{ n: 'celular', vp: { width: 390, height: 844 }, m: true }, { 
   const t0 = Date.now();
   await page.goto(URL_, { waitUntil: 'load' });
   r.cargaMs = Date.now() - t0;
-  await page.waitForSelector('#escena.lista canvas', { timeout: 60000 }).catch(() => falla(`${eq.n}: la escena 3D no cargó`));
-  await page.waitForTimeout(2500);
+  // Entrada: en celular el plano liviano (2D); en computador el 3D de noche cruzando la puerta
+  const sel = eq.m ? '#escena.lista #plano2d svg' : '#escena.lista canvas';
+  await page.waitForSelector(sel, { timeout: 60000 }).catch(() => falla(`${eq.n}: la entrada (${sel}) no cargó`));
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}landing-${eq.n}-1.png` });
-  r.tarjeta = await page.locator('#tarjeta').innerText();
-  await page.waitForTimeout(6000);
-  await page.screenshot({ path: `${out}landing-${eq.n}-2-recorrido.png` });
-  await page.locator('#seg button').nth(1).click(); await page.waitForTimeout(3000);
+  r.nota = await page.waitForSelector('#nota.on', { timeout: 40000 }).then(h => h.innerText()).catch(() => null);
+  if (!r.nota) falla(`${eq.n}: la ruta de la entrada no terminó (sin nota)`);
+  await page.screenshot({ path: `${out}landing-${eq.n}-2-ruta.png` });
+  if (eq.m) {
+    // Paradas del plano: ningún par de números se tapa
+    r.choques = await page.evaluate(() => { const c = [...document.querySelectorAll('#plano2d circle')].map(x => [+x.getAttribute('cx'), +x.getAttribute('cy'), +x.getAttribute('r')]); let n = 0;
+      for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1]) < c[i][2] + c[j][2]) n++; return { paradas: c.length, choques: n }; });
+    if (!r.choques.paradas || r.choques.choques) falla(`celular: paradas del plano ${JSON.stringify(r.choques)}`);
+  }
+  // clic directo: con gráficos por software (unos 330 ms por cuadro) la espera de estabilidad de Playwright se agota
+  await page.$eval('#seg button:nth-child(2)', b => b.click());
+  r.nota2 = await page.waitForFunction(n => { const x = document.querySelector('#nota.on'); return x && x.innerText !== n && x.innerText; }, r.nota, { timeout: 40000 }).then(h => h.jsonValue()).catch(() => null);
+  if (!r.nota2) falla(`${eq.n}: el cambio de tienda no mostró su ruta`);
   await page.screenshot({ path: `${out}landing-${eq.n}-3-otra-tienda.png` });
-  // La ruta: el plano con las dos rutas y la cifra de metros
-  await page.locator('#ruta').scrollIntoViewIfNeeded(); await page.waitForTimeout(1600);
-  r.metros = await page.locator('#metros').innerText();
-  await page.locator('.modo button[data-m=lista]').click(); await page.waitForTimeout(2400);
-  r.metrosLista = await page.locator('#metros').innerText();
-  await page.screenshot({ path: `${out}landing-${eq.n}-5-ruta.png` });
-  if (r.metros === '0 m' || r.metros === r.metrosLista) falla(`${eq.n}: la comparación de rutas no cambió (${r.metros} / ${r.metrosLista})`);
-  // Para supermercados: la muestra del panel
-  await page.locator('#tiendas').scrollIntoViewIfNeeded();
-  r.panel = await page.waitForSelector('#pPlano svg', { timeout: 15000 }).then(() => true).catch(() => false);
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${out}landing-${eq.n}-6-tiendas.png` });
-  if (!r.panel) falla(`${eq.n}: la muestra del panel no cargó`);
+  // Pasillo 3 (parada real) y Pasillo 4 (cifras del panel)
+  r.parada = await page.locator('#cel').innerText();
+  if (!/Parada \d+ de \d+/.test(r.parada)) falla(`${eq.n}: la parada de ejemplo no se armó`);
+  await page.locator('#panel').scrollIntoViewIfNeeded();
+  r.cifras = await page.waitForFunction(() => document.querySelectorAll('#resumen .fila').length, null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => 0);
+  if (r.cifras < 3) falla(`${eq.n}: el resumen tiene ${r.cifras} cifras`);
   await page.evaluate(() => document.querySelectorAll('.rev').forEach(x => x.classList.add('ve'))); await page.waitForTimeout(900);
+  r.desborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (r.desborde > 0) falla(`${eq.n}: desborde horizontal de ${r.desborde}px`);
   await page.screenshot({ path: `${out}landing-${eq.n}-4-completa.png`, fullPage: true });
   if (r.errores.length) falla(`${eq.n}: errores ${r.errores.slice(0, 3)}`);
   if (r.externas.length) falla(`${eq.n}: recursos externos ${r.externas.slice(0, 3)}`);

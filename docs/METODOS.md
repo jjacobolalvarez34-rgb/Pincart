@@ -50,6 +50,8 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 
 ## Pestañas Buscar, Mi lista y Mapa
 
+La búsqueda usa `PincartBusqueda.coincide(p, q, seccion)` (web/busqueda.js): sin tildes ni mayúsculas, singular y plural, palabras en cualquier orden y los `sinonimos` de cada producto (datos/catalogo.json). La misma función la usa `scripts/generar-panel.mjs`.
+
 | Función | Qué hace |
 | --- | --- |
 | `tab(t, opts)` | Cambia de pestaña (`search`, `list`, `map`) |
@@ -85,13 +87,15 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | --- | --- |
 | `abrir3D()` | Carga three.js y tienda-3d.js la primera vez y crea `G` (promesa) |
 | `verVista(en3d)`, `pintarVista()` | Cambian entre 3D y plano (botón `#b3d`), recuerdan la elección y pausan el 3D si no se ve |
-| `PincartTienda3D(THREE, host, T, opts)` | Construye la tienda. `opts`: `tono`, `productos`, `alMover` (la persona movió la cámara), `arriba` (px tapados arriba), `rueda` (zoom con rueda, por defecto sí) |
+| `PincartTienda3D(THREE, host, T, opts)` | Construye la tienda. `opts`: `tono`, `productos`, `alMover` (la persona movió la cámara), `arriba` (px tapados arriba), `abajo`, `rueda` (zoom con rueda, por defecto sí), `noche` (colores oscuros de la portada), `distancia` (aleja la vista general; la portada usa 1,6), `sinPasillos` (sin los números de pasillo flotantes). Los números de parada se separan en pantalla para no taparse (`separarNumeros`) |
 | `G.ruta(R, s)` | Dibuja la ruta, la persona, los haces de luz y "Vaya aquí"; si cambió la parada, la cámara recorre el camino |
 | `G.seguir(v)`, `G.vista()` | Cámara detrás de la persona (repite el recorrido) o vista de toda la tienda |
 | `objetivo()` (interna) | Encuadre de seguimiento: proyecta la persona y el letrero "Vaya aquí" con la cámara `prueba` y busca la distancia mínima en que caben libres de botones y panel |
 | `G.activo(v)` | Pausa o reanuda el dibujo |
 | `G.estado()` | Para pruebas: si hay recorrido, posición de la cámara y destino |
 | `G.destruir()` | Libera geometrías, texturas y el contexto WebGL |
+| `G.entrada(ms, alTerminar)` | Cámara de cine: de la calle, cruza la puerta (`T.entrada.puerta`) y sube a la vista general. Un toque la salta y llama `alTerminar` |
+| `G.dibujar(ms)`, `G.saltar()` | La ruta ya puesta se dibuja de la entrada a las cajas y los números aparecen al final; `saltar` termina la entrada |
 
 ## Cuenta y nativo
 
@@ -143,5 +147,7 @@ Busca por nombre con `grep -n "function nombre\|const nombre" web/app.js` en vez
 | `nueva(sel)` | Marca un panel recién abierto para que sus filas y pines entren escalonados una sola vez; `sync()` la quita |
 
 ## Arranque
+
+`quitarInicio()` retira la animación de inicio (`#inicio`, el pin que cae) cuando la bienvenida está lista, con un mínimo de 0,75 s para que se alcance a ver; a los 4 s se retira sí o sí.
 
 Los datos llegan por `DATOS.indice()` y `DATOS.tienda()` (web/datos.js). `elegirTienda(lista)` decide la tienda (`?tienda=`, la última usada o la primera); `init(data)` carga sus datos, crea el motor de ruta, restaura el estado, crea los dos `MapView` (`AM` para la pestaña Mapa y `RM` para el recorrido) y conecta todos los eventos. En la web publicada registra `sw.js`.

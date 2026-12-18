@@ -173,8 +173,10 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     const L = Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]), ux = (a.b[0] - a.a[0]) / L, uy = (a.b[1] - a.a[1]) / L;
     for (const k of [-1, 1]) {
       const [px, py] = k < 0 ? a.a : a.b;
-      const n = letrero(String(a.numero), 0, { fondo: '#15211B', px: 72 }, true, 22);
-      n.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 3.6)); sc.add(n);
+      if (!opts.sinPasillos) {   // la portada los quita: en la vista general se confunden con los números de parada
+        const n = letrero(String(a.numero), 0, { fondo: '#15211B', px: 72 }, true, 22);
+        n.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 3.6)); sc.add(n);
+      }
       const c = letrero(a.categoria, 0, { fondo: '#ffffff', color: '#15211B', px: 52, peso: 600, borde: 4, bordeColor: '#15211B' }, true, 15);
       c.position.copy(P(px - ux * k * 1.5, py - uy * k * 1.5, ALTO_G + 1.7)); sc.add(c); categorias.push(c);
     }
@@ -292,7 +294,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
       if (i === s) return;   // la parada actual la marca "Vaya aquí"
       const [x, y] = centroPaso(st), hecho = st.items.every(p => p.st !== 'pend');
       const t = letrero(String(i + 1), 0, { fondo: i === s ? '#0F6B45' : hecho ? '#9AA6A0' : '#ffffff', color: i === s || hecho ? '#fff' : '#0F6B45', borde: i === s || hecho ? 0 : 8, bordeColor: '#0F6B45', radio: .5, px: 64 }, i === s ? false : true, i === s ? 30 : 22);
-      t.position.copy(P(x, y, ALTO_G + (i === s ? 7.5 : 6))); t.userData = { base: t.position.y, fase: i }; numeros.add(t);
+      t.position.copy(P(x, y, ALTO_G + (i === s ? 7.5 : 6))); Object.assign(t.userData, { base: t.position.y, fase: i, p0: t.position.clone() }); numeros.add(t);
     });
     const fin = s === n ? tubo(R.final.path, .95, matAhora, 1) : tubo(R.final.path, .7, empezo ? matLuego : matAhora, .9);
     if (s === n) tramoAhora = fin;
@@ -357,8 +359,27 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     tour = { pts, L, fin, t0: performance.now() + 350, dur: Math.max(2.4, Math.min(6.5, L / 24)) };
   }
   const camPos = new TH.Vector3(), camMira = new TH.Vector3(), quierePos = new TH.Vector3(), quiereMira = new TH.Vector3();
+  // Números de parada: tienen tamaño fijo en pantalla, así que al alejarse pueden taparse. Se proyectan, se
+  // separan en píxeles hasta que no se toquen y se corren en el mundo sobre el plano de la cámara.
+  const _v = new TH.Vector3(), _der = new TH.Vector3(), _arr = new TH.Vector3();
+  function separarNumeros(t) {
+    const cs = numeros.children; if (!cs.length) return;
+    cam.updateMatrixWorld();
+    const h = altoLienzo, w = h * cam.aspect, tg = Math.tan(cam.fov * Math.PI / 360);
+    const pt = cs.map(c => { _v.copy(c.userData.p0).project(cam); return { x: _v.x * w / 2, y: _v.y * h / 2, dx: 0, dy: 0, r: (c.userData.px || 22) * .5 + 2 }; });
+    for (let k = 0; k < 24; k++) for (let i = 0; i < pt.length; i++) for (let j = i + 1; j < pt.length; j++) {
+      const a = pt[i], b = pt[j], vx = (b.x + b.dx) - (a.x + a.dx), vy = (b.y + b.dy) - (a.y + a.dy), d = Math.hypot(vx, vy) || .01, min = a.r + b.r;
+      if (d < min) { const e = (min - d) / 2, ux = d > .02 ? vx / d : 1, uy = d > .02 ? vy / d : 0; a.dx -= ux * e; a.dy -= uy * e; b.dx += ux * e; b.dy += uy * e; }
+    }
+    _der.setFromMatrixColumn(cam.matrixWorld, 0); _arr.setFromMatrixColumn(cam.matrixWorld, 1);
+    cs.forEach((c, i) => {
+      const p = pt[i], prof = _v.copy(c.userData.p0).applyMatrix4(cam.matrixWorldInverse).z * -1, mpp = 2 * prof * tg / h;
+      c.position.copy(c.userData.p0).addScaledVector(_der, p.dx * mpp).addScaledVector(_arr, p.dy * mpp);
+      c.position.y += Math.sin(t * 2 + c.userData.fase) * .35;
+    });
+  }
   function general() {
-    const d = grande * 1.05 * zoomU, ang = -.55 + giro, el2 = .95 + inclina;
+    const d = grande * 1.05 * zoomU * (opts.distancia || 1), ang = -.55 + giro, el2 = .95 + inclina;
     quiereMira.set(0, 0, H * .04);
     quierePos.set(Math.sin(ang) * Math.cos(el2) * d, Math.sin(el2) * d, Math.cos(ang) * Math.cos(el2) * d).add(quiereMira);
   }
@@ -457,7 +478,7 @@ g.PincartTienda3D = function (TH, host, T, opts = {}) {
     cam.position.copy(camPos); cam.lookAt(camMira);
     const t = ahora / 1000;
     matAhora.map.offset.x = -t * 1.2;                            // flechas que avanzan por la ruta
-    numeros.children.forEach(c => { c.position.y = c.userData.base + Math.sin(t * 2 + c.userData.fase) * .35; });
+    separarNumeros(t);
     destino.children.forEach((c, i) => { if (c.geometry === geoAro) { const f = (t * .8 + i * .1) % 1; c.scale.setScalar(1 + f * 1.4); c.material.opacity = .8 * (1 - f); } });
     matHaz.opacity = .35 + Math.sin(t * 3) * .15;
     if (letreroDestino) letreroDestino.position.y = letreroDestino.userData.y0 + Math.sin(t * 1.6) * .4;
