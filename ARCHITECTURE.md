@@ -37,6 +37,7 @@ pincart/
 │  └─ fonts/              Instrument Sans local
 ├─ datos/                 FUENTE de los datos: catalogo.json y tiendas/<id>.json (plano compacto)
 ├─ db/                    Base SQLite / D1: migraciones/ (0001 tiendas y catálogo, 0002 eventos y vistas de resumen) y semilla.sql (generada); *.sqlite locales fuera de git
+├─ web/brand/            Marca: svg/, png/, fonts/ (Bricolage Grotesque y Figtree, OFL) y marca.css (tokens --pc-*)
 ├─ sitio/                 Landing (index.html), panel/ (panel de tienda demo: panel.js, panel.css, datos/ GENERADO por
 │                         scripts/generar-panel.mjs) y datos/ (página pública de datos y privacidad). scripts/sitio.mjs lo junta con web/ en dist/sitio
 ├─ ios/                   Lo genera Capacitor en un Mac (`npx cap add ios`). No existe en Windows.
@@ -64,7 +65,9 @@ pincart/
 │  └─ base-datos.test.mjs JSON -> base -> JSON idéntico
 ├─ docs/
 │  ├─ METODOS.md          Diccionario de funciones de app.js
-│  ├─ DISENO.md           Tokens, componentes y pantallas
+│  ├─ MARCA.md            Identidad de marca: logo, color, tipografía, componentes y voz (manda sobre DISENO.md)
+│  ├─ LANDING.md, esqueleto.html  Guion y referencia visual de la landing para supermercados
+│  ├─ DISENO.md           Proceso de diseño, pantallas y decisiones
 │  ├─ REFERENCIAS.md      Target, Walmart, ubicación en interiores, licencias
 │  ├─ MARKETING.md        Guía para el agente de marketing
 │  ├─ BITACORA.md         Qué se hizo, cuándo y por qué (lo más reciente arriba)

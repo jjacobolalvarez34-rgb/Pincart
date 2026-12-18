@@ -54,4 +54,4 @@ Si existe la variable `FM_NOCTURNO=1`, nadie está mirando. `scripts/modo-noctur
 
 ## Diseño (resumen)
 
-Blanco, verde `#0E6B43`, tinta `#17201B` y tipografía Instrument Sans. Listas con divisores, sin tarjetas de colores. Cada producto lleva una miniatura (foto o ícono sobre el color de su departamento) y una dirección fija, pasillo y tramo (por ejemplo `3|B`), que se ve igual en la búsqueda, la lista, el mapa y el recorrido. El detalle está en `docs/DISENO.md`.
+La identidad está en `docs/MARCA.md` (manda sobre lo demás): logo pin con carrito, albahaca `#0F6B45`, tinta `#15211B`, lima `#B8E34A` (poco), papel `#F6F4EC`, tomate solo para problemas; Bricolage Grotesque en títulos y Figtree en textos, locales en `web/brand/`. Listas con divisores, sin tarjetas de colores. Cada producto lleva una miniatura (foto o ícono sobre el color de su departamento) y una dirección fija, pasillo y tramo (por ejemplo `3|B`), que se ve igual en la búsqueda, la lista, el mapa y el recorrido. El proceso y las pantallas están en `docs/DISENO.md`; la landing sigue `docs/LANDING.md`.

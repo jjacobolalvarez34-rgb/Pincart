@@ -1,0 +1,42 @@
+/* Marca Pincart: fuentes locales (funcionan sin internet) y tokens de color.
+   Importar en web/index.html con <link rel="stylesheet" href="brand/marca.css">.
+   Detalle y reglas: docs/MARCA.md */
+
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 600; font-display: swap; src: url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url("fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("fonts/figtree-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 500; font-display: swap; src: url("fonts/figtree-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("fonts/figtree-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("fonts/figtree-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  /* Marca */
+  --pc-albahaca: #0F6B45;        /* marca, botón principal, ruta en el mapa */
+  --pc-albahaca-oscura: #0A4D31; /* presionado, textos verdes */
+  --pc-albahaca-suave: #E7F3EC;  /* fondos de avisos, selector de cantidad */
+  --pc-tinta: #15211B;           /* texto, insignia del pasillo */
+  --pc-tinta-2: #45524A;         /* texto secundario */
+  --pc-tinta-3: #5E6A62;         /* etiquetas */
+  --pc-lima: #B8E34A;            /* tramo de la dirección, ruta sobre oscuro: usar poco */
+  --pc-tomate: #E0532F;          /* "No lo encontré" y alertas (fondos, íconos) */
+  --pc-tomate-texto: #B83A1B;    /* tomate cuando es texto sobre blanco */
+  --pc-papel: #F6F4EC;           /* fondos de sección y tarjetas */
+  --pc-linea: #E4E1D6;           /* divisores y bordes */
+  --pc-blanco: #FFFFFF;
+  --pc-aqui: #2F6FE0;            /* punto "usted está aquí": se queda azul */
+
+  /* Secciones del mercado: fondo / ícono */
+  --pc-fv-fondo: #E2F1DA; --pc-fv: #2F7A3A;
+  --pc-ca-fondo: #F8E3DF; --pc-ca: #A3402F;
+  --pc-la-fondo: #E0ECF7; --pc-la: #2F5F96;
+  --pc-pa-fondo: #F6ECD8; --pc-pa: #8A5A1C;
+
+  /* Tipografía */
+  --pc-titulos: "Bricolage Grotesque", system-ui, sans-serif;
+  --pc-texto: "Figtree", system-ui, sans-serif;
+
+  /* Forma */
+  --pc-radio-control: 14px;
+  --pc-radio-tarjeta: 18px;
+  --pc-radio-insignia: 8px;
+}
