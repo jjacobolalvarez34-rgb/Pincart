@@ -29,7 +29,7 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] Revisar cada mañana la rama `nocturno/...` si el modo nocturno corrió, y unirla a main si está bien.
 
 ## Próximo
-- [ ] Primer build Android cuando Jacobo no esté compilando otra cosa: `pwsh -File scripts/build.ps1 -Modo debug` (JDK 21 ya instalado, minSdk 26) y anotar la ruta del APK. La primera vez tarda unos 13 min.
+- [ ] Firmar el APK de release: `pwsh -File scripts/firmar-apk.ps1` (pide la clave oculta; deja `dist/pincart-<fecha>.apk`) e instalarlo en un Android de prueba.
 - [ ] Servicio de eventos: un Worker de Cloudflare con D1 que recibe `POST { eventos }` (`ENVIAR_A` en `web/medicion.js`), aplica `0002_eventos.sql` y sirve el panel con las mismas vistas. Borra los eventos de más de 13 meses.
 - [ ] Resumen semanal por correo al supermercado (las frases del panel; `PincartPanel.resumen`).
 - [ ] Probar el lector de QR nativo en un teléfono cuando exista el build (Android primero).
