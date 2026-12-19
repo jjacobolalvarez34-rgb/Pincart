@@ -15,7 +15,7 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] **Datos que faltan en la portada** (se ven en tomate para que no se olviden): [DATO CON FUENTE] (cuántos clientes se van sin un producto, con estudio citado), [TIEMPO] (cuánto tarda mapear un local), [PRECIO] (mensual por local), [CONFIRMAR] (qué hace el supermercado, conexión al inventario, de quién son los datos). El WhatsApp ya está (320 487 1882, 2026-12-18).
 - [ ] **Texto "Le avisamos a la tienda que lo busca".** Solo aparece si la persona aceptó compartir datos, porque sin eso no se envía nada. Si prefieres otro texto, se cambia en `renderSearch` (web/app.js).
 - [ ] **Nombres de las tiendas demo** ("Supermercado La Floresta" y "Hipermercado Gran Plaza"). Son inventados; cámbialos si prefieres otros.
-- [ ] **Llave de firma de Android:** la de Mamut Herd o una propia de Pincart. Recomiendo una propia: la llave con la que se publica en Google Play no se cambia fácil y el proyecto es en sociedad.
+- [ ] **Llave de firma para Google Play.** Por ahora (2026-12-18, decisión de Jacobo) los APK de prueba se firman con la llave de Mamut Herd. Antes de subir a Google Play hay que decidir si sigue esa o una propia de Pincart (recomiendo propia: la de Play no se cambia fácil y el proyecto es en sociedad).
 - [ ] **Acuerdo con el socio** por escrito (propiedad del código, de la marca y de los datos) antes de publicar.
 - [ ] **Marca:** revisar "Pincart" en la SIC, Google Play, App Store y el dominio.
 - [ ] **Modo nocturno y push:** hoy trabaja en una rama `nocturno/...` sin subir nada. Si quieres que suba a main solo, hay que cambiar el hook.

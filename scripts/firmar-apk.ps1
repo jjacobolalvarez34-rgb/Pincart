@@ -6,6 +6,10 @@ param([string]$Apk = '')
 try {
   $ks = Buscar-Keystore
   if (-not $ks) { throw 'No se encontró el keystore mamutherd en D:\repos. Define FM_KEYSTORE con su ruta en D:.' }
+  # Sin variable y con alguien en la terminal: se pide oculta. Vive solo en este proceso; no se escribe en ningún lado.
+  if (-not $env:FM_KEYSTORE_PASS -and [Environment]::UserInteractive -and -not $env:FM_NOCTURNO) {
+    $env:FM_KEYSTORE_PASS = (Read-Host 'Clave del keystore (no se muestra)' -AsSecureString | ConvertFrom-SecureString -AsPlainText)
+  }
   if (-not $env:FM_KEYSTORE_PASS) { throw 'Falta la variable FM_KEYSTORE_PASS. Defínela en la sesión (no en el repo) y vuelve a ejecutar.' }
   if (-not $env:FM_KEY_PASS) { $env:FM_KEY_PASS = $env:FM_KEYSTORE_PASS }
   $alias = if ($env:FM_KEY_ALIAS) { $env:FM_KEY_ALIAS } else { 'mamutherd' }
