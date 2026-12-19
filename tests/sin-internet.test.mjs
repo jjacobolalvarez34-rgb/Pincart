@@ -17,7 +17,8 @@ test('index.html y app.js no cargan nada de internet (fuentes, scripts, estilos)
 });
 
 test('la landing (sitio/index.html) tampoco carga nada de internet', () => {
-  const html = readFileSync(new URL('../sitio/index.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const html = readFileSync(new URL('../sitio/index.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<a\s[^>]*>/g, '');   // un vínculo que la persona toca (WhatsApp) no se descarga: no cuenta
   const externas = [...html.matchAll(/(?:src|href)\s*=\s*["'](https?:)?\/\/[^"']+|url\(\s*["']?(https?:)?\/\/[^)]+\)/g)].map(m => m[0]);
   assert.deepEqual(externas, [], 'la landing carga recursos de internet');
 });
