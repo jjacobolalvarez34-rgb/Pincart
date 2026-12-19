@@ -12,7 +12,6 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] **Servicio de cuentas.** Ya está decidido: solo Google y Apple (2026-12-17), y la pantalla está lista. Falta elegir el servicio: recomiendo **Supabase** (gratis al inicio, verifica los tokens de Google y Apple, y guarda las listas). Pasos y cuentas necesarias en `docs/CUENTAS.md`.
 - [ ] **Compartir datos: preguntar o activado de entrada.** Hoy se pregunta una vez al final del recorrido y nada sale sin un sí (opt-in). Recomiendo dejarlo así: es lo más limpio con la Ley 1581 y con las tiendas de apps. Si prefieres activado de entrada con opción de apagarlo, se cambia en una línea (`web/medicion.js`).
 - [ ] **Modelo de negocio** (gratis para quien compra y cobro a supermercados, suscripción, publicidad...). Hace falta para el marketing; hoy el documento dice "aún no está definido".
-- [ ] **Unir la rama `marca/identidad` a main.** Tiene la marca, la búsqueda con sinónimos, el marco de celular y la portada nueva. Cloudflare publica desde main, así que al unirla se publica sola. Recomiendo revisarla en local (`node scripts/sitio.mjs` y `npx --yes serve dist/sitio -l 5174`) y unirla.
 - [ ] **Datos que faltan en la portada** (se ven en tomate para que no se olviden): [DATO CON FUENTE] (cuántos clientes se van sin un producto, con estudio citado), [TIEMPO] (cuánto tarda mapear un local), [PRECIO] (mensual por local), [CONFIRMAR] (qué hace el supermercado, conexión al inventario, de quién son los datos). El WhatsApp ya está (320 487 1882, 2026-12-18).
 - [ ] **Texto "Le avisamos a la tienda que lo busca".** Solo aparece si la persona aceptó compartir datos, porque sin eso no se envía nada. Si prefieres otro texto, se cambia en `renderSearch` (web/app.js).
 - [ ] **Nombres de las tiendas demo** ("Supermercado La Floresta" y "Hipermercado Gran Plaza"). Son inventados; cámbialos si prefieres otros.
@@ -22,10 +21,6 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] **Modo nocturno y push:** hoy trabaja en una rama `nocturno/...` sin subir nada. Si quieres que suba a main solo, hay que cambiar el hook.
 
 ## Necesita a la persona
-- [ ] **Compilar Android: permiso para descargar.** Revisé los Java del equipo:
-  - **Temurin 17** (`D:\jdks\temurin-17`): no sirve, porque Capacitor 7 compila con Java 21.
-  - **JBR 25** de Android Studio (`D:\androidstudio\jbr`): tiene el Java que hace falta, pero Gradle 8.11.1, el que trae Capacitor 7, no corre sobre Java 25. Velora compila en este PC con Gradle 9.7.1, lo que confirma que el JBR 25 sirve con Gradle 9, pero subir Pincart a Gradle 9 obliga a cambiar el plugin de Android de Capacitor, y eso es riesgoso.
-  - **Lo que propongo:** descargar Temurin 21 portable (zip oficial de adoptium.net, unos 190 MB) en `D:\Herramientas\jdk-21`. El primer build descarga además Gradle 8.11.1 (unos 140 MB) y las librerías de Android (unos 500 MB) a `D:\dev-cache\gradle`. Necesito tu sí para las descargas.
 - [ ] **Política de tratamiento de datos** revisada por un abogado (Ley 1581 de 2012) y un canal de contacto para los derechos de las personas. El borrador está en `/datos/` (`sitio/datos/index.html`) y en `docs/DATOS.md`. Google y Apple la piden para aprobar el inicio de sesión.
 - [ ] **Node 24** si se quiere Capacitor 8 (hoy se usa Capacitor 7 porque el equipo tiene Node 22).
 - [ ] **iPhone.** Compilar para iOS exige un Mac con Xcode y, para publicar, la cuenta de Apple Developer.
@@ -34,7 +29,7 @@ Cada punto trae lo que recomiendo y por qué. Mientras no se decida, sigo con la
 - [ ] Revisar cada mañana la rama `nocturno/...` si el modo nocturno corrió, y unirla a main si está bien.
 
 ## Próximo
-- [ ] Primer build Android (cuando esté el JDK 21): `pwsh -File scripts/build.ps1 -Modo debug` y anotar la ruta del APK.
+- [ ] Primer build Android cuando Jacobo no esté compilando otra cosa: `pwsh -File scripts/build.ps1 -Modo debug` (JDK 21 ya instalado, minSdk 26) y anotar la ruta del APK. La primera vez tarda unos 13 min.
 - [ ] Servicio de eventos: un Worker de Cloudflare con D1 que recibe `POST { eventos }` (`ENVIAR_A` en `web/medicion.js`), aplica `0002_eventos.sql` y sirve el panel con las mismas vistas. Borra los eventos de más de 13 meses.
 - [ ] Resumen semanal por correo al supermercado (las frases del panel; `PincartPanel.resumen`).
 - [ ] Probar el lector de QR nativo en un teléfono cuando exista el build (Android primero).

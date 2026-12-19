@@ -27,6 +27,8 @@ $env:ANDROID_USER_HOME = "$Cache\android-user"
 $env:PLAYWRIGHT_BROWSERS_PATH = "$Cache\playwright"
 if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = 'D:\Android\Sdk' }
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+# Java 21 portable para Capacitor 7 (Temurin, en D:\Herramientas\jdk-21; el 17 y el JBR 25 no sirven con Gradle 8.11)
+if (Test-Path 'D:\Herramientas\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'D:\Herramientas\jdk-21'; $env:Path = "$env:JAVA_HOME\bin;$env:Path" }
 
 $script:Logs = Join-Path $Raiz 'logs'
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null

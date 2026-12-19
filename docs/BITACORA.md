@@ -2,6 +2,12 @@
 
 Lo más reciente arriba. Cada entrada lleva fecha, qué se hizo, decisiones con su motivo y el resultado de las pruebas. Máximo 8 líneas.
 
+## 2026-12-18 (tarde): A main, WhatsApp y JDK 21
+- Jacobo pidió subir la rama a main: `marca/identidad` se unió sin conflictos (avance rápido) y se subió. Cloudflare publica desde main.
+- WhatsApp 320 487 1882 en la portada: "Escribir por WhatsApp" y "Agendar una visita" abren wa.me con un mensaje listo; también en el pie. La prueba `sin-internet` ahora permite vínculos `<a>` (no se descargan) y sigue rechazando scripts, estilos y fuentes de afuera.
+- Con su permiso se descargó **Temurin 21.0.13.1** (zip oficial de Adoptium, 205 MB, checksum SHA-256 verificado) a `D:\Herramientas\jdk-21` (fuera del proyecto). `comun.ps1` fija `JAVA_HOME` ahí. Gradle 8.11.1 y las librerías de Android bajan a `D:\dev-cache\gradle`.
+- Primer build: Java 21 y Gradle funcionan (48 tareas), pero falló porque el lector de códigos (`@capacitor/barcode-scanner`, de OutSystems) exige Android 8.0. **Decisión:** `minSdkVersion` 23 → 26 (Android 8.0, de 2017; casi todos los celulares en uso). El segundo build se detuvo a pedido de Jacobo (estaba compilando otra app); queda para cuando el PC esté libre.
+
 ## 2026-12-18: Marca aplicada (rama marca/identidad, sin push)
 - Jacobo dejó un kit de marca en logs/diseno/pincart-marca.zip con seis puntos. Va en la rama `marca/identidad`, un commit por punto y **sin push**: la web publicada sale de main y no cambia hasta que él lo revise.
 - **Marca:** archivos en `web/brand/`; tokens, Bricolage Grotesque y Figtree locales (se quitó Instrument Sans); logo nuevo en app, panel, datos y portada; "3 | B" con el pasillo en tinta y el tramo en lima; el punto "usted está aquí" sigue azul. `scripts/iconos-marca.mjs` regeneró los íconos de la PWA, los de Android (mipmaps, fondo #0F6B45) y las pantallas de arranque. Animación de inicio con el pin (estaba en espera del logo). **No se compiló Android** (sigue faltando el JDK 21).
